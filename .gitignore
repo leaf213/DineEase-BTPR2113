@@ -1,0 +1,12 @@
+# Laravel & PHP
+/laravel_reservation/vendor/
+/laravel_reservation/node_modules/
+/laravel_reservation/.env
+/laravel_reservation/storage/*.key
+*.log
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
