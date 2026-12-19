@@ -100,7 +100,7 @@
                                value="{{ $currentSearch }}"
                                class="form-control border-start-0"
                                style="border-radius: 0 12px 12px 0;"
-                               placeholder="Search by guest name, email, or phone...">
+                               placeholder="Search name, email, or phone...">
                     </div>
                     <button type="submit" class="btn btn-de-olive px-3 flex-shrink-0">Search</button>
                     @if ($currentStatus || $currentSearch)
@@ -180,7 +180,7 @@
                                         {{ $reservation->guest_count === 1 ? 'Guest' : 'Guests' }}
                                     </span>
                                 </td>
-                                <td style="max-width: 240px;">
+                                <td style="max-width: 190px;">
                                     @if ($reservation->special_requests)
                                         <span class="small">{{ $reservation->special_requests }}</span>
                                     @else
@@ -194,11 +194,11 @@
                                 </td>
                                 <td class="text-end text-nowrap">
                                     <a href="{{ route('reservations.edit', $reservation->reservation_id) }}"
-                                       class="btn btn-sm btn-outline-success rounded-pill px-3 me-1">
+                                       class="btn btn-sm btn-outline-success rounded-pill px-2 px-xl-3 me-1">
                                         <i class="bi bi-pencil-square me-1"></i>Edit
                                     </a>
                                     <button type="button"
-                                            class="btn btn-sm btn-outline-danger rounded-pill px-3"
+                                            class="btn btn-sm btn-outline-danger rounded-pill px-2 px-xl-3"
                                             data-bs-toggle="modal"
                                             data-bs-target="#deleteReservationModal"
                                             data-delete-url="{{ route('reservations.destroy', $reservation->reservation_id) }}"

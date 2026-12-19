@@ -164,6 +164,13 @@
             box-shadow: 0 12px 28px rgba(74, 107, 62, 0.18);
         }
 
+        .de-hero-banner code {
+            color: #FFF3D6;
+            background-color: rgba(255, 255, 255, 0.16);
+            padding: 0.12rem 0.45rem;
+            border-radius: 6px;
+        }
+
         .de-stat-card {
             background-color: var(--de-white);
             border: 1px solid var(--de-border);
@@ -188,16 +195,16 @@
             background-color: var(--de-olive);
             color: var(--de-white);
             font-weight: 600;
-            font-size: 0.85rem;
+            font-size: 0.82rem;
             text-transform: uppercase;
             letter-spacing: 0.04em;
             border-bottom: none;
-            padding: 0.9rem 1rem;
+            padding: 0.85rem 0.75rem;
             white-space: nowrap;
         }
 
         .de-table tbody td {
-            padding: 0.95rem 1rem;
+            padding: 0.85rem 0.75rem;
             vertical-align: middle;
             border-color: var(--de-border);
         }
@@ -265,6 +272,10 @@
             border-radius: 12px;
             border-color: #DCD4C8;
             padding: 0.62rem 0.9rem;
+        }
+
+        .form-select {
+            padding-right: 2.25rem;
         }
 
         .form-control:focus,
