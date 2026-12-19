@@ -69,3 +69,40 @@ CREATE TABLE order_items (
     ON DELETE RESTRICT
 );
 
+INSERT INTO users
+(name, email, password, phone, role)
+VALUES
+('Admin', 'admin@example.com', '$2y$10$REPLACE_WITH_BCRYPT_HASH', '0123456789', 'Admin'),
+('John Tan', 'john@gmail.com', '$2y$10$REPLACE_WITH_BCRYPT_HASH', '01122334455', 'Customer'),
+('Mary Lee', 'mary@gmail.com', '$2y$10$REPLACE_WITH_BCRYPT_HASH', '01233445566', 'Customer');
+
+INSERT INTO categories
+(category_name, description)
+VALUES
+('Main Course', 'Main food dishes'),
+('Beverages', 'Drinks and beverages'),
+('Desserts', 'Sweet food and desserts'),
+('Snacks', 'Light meals and snacks');
+
+INSERT INTO menu_items
+(category_id, item_name, description, price, availability)
+VALUES
+(1, 'Chicken Rice', 'Steamed chicken with rice', 8.00, TRUE),
+(1, 'Fried Rice', 'Chinese-style fried rice', 7.50, TRUE),
+(2, 'Iced Lemon Tea', 'Refreshing lemon tea', 3.00, TRUE),
+(3, 'Chocolate Cake', 'Chocolate dessert cake', 6.00, TRUE),
+(4, 'French Fries', 'Crispy potato fries', 5.00, TRUE);
+
+INSERT INTO orders
+(user_id, total_amount, order_status, collection_time)
+VALUES
+(2, 19.00, 'Confirmed', '2027-01-02 12:30:00'),
+(3, 13.50, 'Pending', '2027-01-02 13:00:00');
+
+INSERT INTO order_items
+(order_id, menu_item_id, quantity, unit_price, subtotal)
+VALUES
+(1, 1, 2, 8.00, 16.00),
+(1, 3, 1, 3.00, 3.00),
+(2, 2, 1, 7.50, 7.50),
+(2, 4, 1, 6.00, 6.00);
