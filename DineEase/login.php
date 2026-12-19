@@ -191,11 +191,6 @@ $cartCount = isset($_SESSION['cart'])
                         <a class="nav-link" href="pickup_orders.php">My Orders</a>
                     </li>
 
-                    <li class="nav-item">
-                        <a class="nav-link" href="http://localhost:8000/reservations/create">
-                            Reservation
-                        </a>
-                    </li>
 
                     <li class="nav-item">
                         <a class="nav-link" href="cart.php">

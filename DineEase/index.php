@@ -66,17 +66,11 @@ $fullName = $_SESSION['full_name'] ?? '';
                     <a class="nav-link" href="pickup_orders.php">My Orders</a>
                 </li>
 
-                <li class="nav-item">
-                    <a class="nav-link" href="http://localhost:8000/reservations">
-                        Reservation
-                    </a>
-                </li>
-
             </ul>
 
             <div class="navbar-actions">
 
-                <a href="menu.php" class="cart-link">
+                <a href="cart.php" class="cart-link">
                     🛒 Cart
                     <span class="cart-count">
                         <?= $cartCount ?>
@@ -145,11 +139,6 @@ $fullName = $_SESSION['full_name'] ?? '';
                         Explore Our Menu →
                     </a>
 
-                    <a href="http://localhost:8000/reservations"
-                        class="btn btn-outline-green">
-                        Reserve a Table
-                    </a>
-
                 </div>
 
                 <div class="hero-features">
@@ -178,8 +167,8 @@ $fullName = $_SESSION['full_name'] ?? '';
 
                 <div class="hero-image">
 
-                    <img
-                        src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=1000&q=85"
+                    <img 
+                        src="images/hero-food.jpg" 
                         alt="Fresh healthy food">
 
                 </div>
@@ -217,7 +206,7 @@ $fullName = $_SESSION['full_name'] ?? '';
 
             <p>
                 Everything you need for a simple and enjoyable
-                dining experience.
+                food ordering experience.
             </p>
 
         </div>
@@ -310,8 +299,8 @@ $fullName = $_SESSION['full_name'] ?? '';
                 <div class="food-card">
 
                     <img
-                        src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80"
-                        alt="Classic beef burger">
+                        src = "images/burger.jpg" 
+                        alt="Classic burger">
 
                     <div class="food-card-body">
 
@@ -338,8 +327,8 @@ $fullName = $_SESSION['full_name'] ?? '';
                 <div class="food-card">
 
                     <img
-                        src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=600&q=80"
-                        alt="Fresh pizza">
+                        src="images/pizza.jpg" 
+                        alt="Italian pizza">
 
                     <div class="food-card-body">
 
@@ -366,7 +355,7 @@ $fullName = $_SESSION['full_name'] ?? '';
                 <div class="food-card">
 
                     <img
-                        src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=600&q=80"
+                        src="images/salad.jpg" 
                         alt="Fresh salad">
 
                     <div class="food-card-body">
@@ -394,7 +383,7 @@ $fullName = $_SESSION['full_name'] ?? '';
                 <div class="food-card">
 
                     <img
-                        src="https://images.unsplash.com/photo-1559847844-5315695dadae?auto=format&fit=crop&w=600&q=80"
+                        src="images/pasta.jpg"
                         alt="Delicious pasta">
 
                     <div class="food-card-body">
@@ -423,40 +412,6 @@ $fullName = $_SESSION['full_name'] ?? '';
 
             <a href="menu.php" class="btn btn-green">
                 View Full Menu →
-            </a>
-
-        </div>
-
-    </div>
-
-</section>
-
-
-<!-- RESERVATION BANNER -->
-<section class="reservation-section">
-
-    <div class="container">
-
-        <div class="reservation-box">
-
-            <div>
-
-                <span class="section-label">PLAN YOUR VISIT</span>
-
-                <h2>Make Your Dining Experience Special</h2>
-
-                <p>
-                    Planning to dine in? Reserve your table
-                    easily through DineEase.
-                </p>
-
-            </div>
-
-            <a href="http://localhost:8000/reservations"
-                class="btn btn-orange">
-
-                Reserve a Table →
-
             </a>
 
         </div>
@@ -498,15 +453,11 @@ $fullName = $_SESSION['full_name'] ?? '';
 
             <div class="col-md-3">
 
-                <h6>Discover</h6>
-
-                <a href="http://localhost:8000/reservations">
-                    Reservation
-                </a>
+                <h6>Account</h6>
 
                 <a href="login.php">Login</a>
-
                 <a href="register.php">Register</a>
+                <a href="cart.php">Shopping Cart</a>
 
             </div>
 

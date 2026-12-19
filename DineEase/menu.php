@@ -11,56 +11,56 @@ $menuItems = [
         'description' => 'Juicy beef patty with fresh lettuce, tomato and special sauce.',
         'price' => 18.90,
         'category' => 'Burgers',
-        'image' => 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=700'
+        'image' => 'images/burger.jpg'
     ],
     2 => [
         'name' => 'Crispy Chicken Burger',
         'description' => 'Crispy chicken fillet with fresh vegetables and creamy sauce.',
         'price' => 16.90,
         'category' => 'Burgers',
-        'image' => 'https://images.unsplash.com/photo-1606755962773-d324e0a13086?w=700'
+        'image' => 'images/burger2.jpg'
     ],
     3 => [
         'name' => 'Italian Pepperoni Pizza',
         'description' => 'Classic pizza topped with mozzarella cheese and pepperoni.',
         'price' => 25.90,
         'category' => 'Pizza',
-        'image' => 'https://images.unsplash.com/photo-1579751626657-72bc17010498?w=700'
+        'image' => 'images/pizza.jpg'
     ],
     4 => [
         'name' => 'Margherita Pizza',
         'description' => 'Fresh tomatoes, mozzarella cheese and aromatic basil.',
         'price' => 22.90,
         'category' => 'Pizza',
-        'image' => 'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=700'
+        'image' => 'images/pizza2.jpg'
     ],
     5 => [
         'name' => 'Fresh Garden Salad',
         'description' => 'A refreshing mix of seasonal vegetables and house dressing.',
         'price' => 15.90,
         'category' => 'Salads',
-        'image' => 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=700'
+        'image' => 'images/salad.jpg'
     ],
     6 => [
         'name' => 'Grilled Chicken Salad',
         'description' => 'Grilled chicken breast served with fresh greens.',
         'price' => 19.90,
         'category' => 'Salads',
-        'image' => 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=700'
+        'image' => 'images/salad2.jpg'
     ],
     7 => [
         'name' => 'Creamy Carbonara',
         'description' => 'Creamy pasta with parmesan cheese and a rich sauce.',
         'price' => 21.90,
         'category' => 'Pasta',
-        'image' => 'https://images.unsplash.com/photo-1612874742237-6526221588e3?w=700'
+        'image' => 'images/pasta.jpg'
     ],
     8 => [
         'name' => 'Tomato Seafood Pasta',
         'description' => 'Pasta with seafood and a delicious tomato sauce.',
         'price' => 24.90,
         'category' => 'Pasta',
-        'image' => 'https://images.unsplash.com/photo-1473093295043-cdd812d0e601?w=700'
+        'image' => 'images/pasta2.jpg'
     ]
 ];
 
@@ -292,11 +292,7 @@ data-bs-toggle="collapse" data-bs-target="#mainNavbar">
 <a class="nav-link" href="pickup_orders.php">My Orders</a>
 </li>
 
-<li class="nav-item">
-<a class="nav-link" href="http://localhost:8000/reservations/create">
-Reservation
-</a>
-</li>
+
 
 <li class="nav-item">
 <a class="nav-link" href="cart.php">
