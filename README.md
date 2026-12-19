@@ -1,7 +1,7 @@
 # 🍽️ DineEase — Online Food Pre-Order and Collection Management System
 
 > **Southern University College** | **BTPR2113 Web Development** (Semester C, 2026)  
-> Non-Written Final Assessment — Group Project
+> Non-Written Final Assessment — Group Project (Group 07)
 
 DineEase is a database-driven web application designed for restaurants to manage online food pre-orders, pickup collections, and table reservations. The system combines **Native PHP + MySQL** (user authentication, menu browsing, and pickup order CRUD) with a **Laravel 13 MVC** module (table reservation management), styled using **Bootstrap 5** for full responsiveness across all devices.
 
@@ -9,11 +9,11 @@ DineEase is a database-driven web application designed for restaurants to manage
 
 ## 🛠️ Tech Stack
 
-* **Front-End:** HTML5, CSS3, Bootstrap 5 (Responsive Design)
-* **Native Back-End:** PHP 8.x (PDO, Session Authentication, Server-side Validation)
-* **MVC Framework Module:** PHP Laravel 13 (`Reservation` Module)
-* **Database:** MySQL 8.0 (`dineease_db`, `utf8mb4`)
-* **Local Environment:** Laragon / XAMPP + Composer
+- **Front-End:** HTML5, CSS3, Bootstrap 5 (Responsive Design)
+- **Native Back-End:** PHP 8.x (PDO, Session Authentication, Server-side Validation)
+- **MVC Framework Module:** PHP Laravel 13 (`Reservation` Module)
+- **Database:** MySQL 8.0 (`dineease_db`, `utf8mb4`)
+- **Local Environment:** Laragon / XAMPP + Composer
 
 ---
 
@@ -38,14 +38,15 @@ DineEase-BTPR2113/
 │   ├── config/db.php             # PDO database connection file
 │   ├── includes/                 # Reusable header, footer, and flash messages
 │   ├── actions/                  # POST form handlers (Login, CRUD operations)
-│   ├── assets/                   # CSS styles, scripts, and images
+│   ├── assets/                   # CSS styles, scripts, and UI assets
+│   ├── uploads/                  # Menu item images (referenced in menu_items)
 │   └── *.php                     # Core pages (index, menu, login, dashboard, etc.)
 ├── laravel_reservation/          # Standalone Laravel 13 MVC module
 │   ├── app/Models/Reservation.php
 │   ├── app/Http/Controllers/ReservationController.php
 │   └── resources/views/reservations/
 ├── Database/
-│   └── GroupName.sql             # Database schema and initial seed data
+│   └── Group07.sql               # Database schema and initial seed data
 └── README.md
 ```
 
@@ -56,15 +57,14 @@ DineEase-BTPR2113/
 ### 1. Clone the Repository
 Navigate to your local server root directory (`www/` for Laragon or `htdocs/` for XAMPP) and run:
 ```bash
-git clone https://github.com/your-username/DineEase-BTPR2113.git
+git clone https://github.com/leaf213/DineEase-BTPR2113.git
 cd DineEase-BTPR2113
 ```
 
 ### 2. Import the MySQL Database
 1. Start your local **Apache** and **MySQL** services, then open **phpMyAdmin**.
-2. Create a new database named **`dineease_db`** (Collation: `utf8mb4_unicode_ci`).
-3. Select `dineease_db`, click **Import**, choose `Database/GroupName.sql`, and execute it.
-4. Verify that the database credentials in `dineease/config/db.php` match your local setup (default: `root` with an empty password).
+2. Click **Import**, choose `Database/Group07.sql`, and execute it *(the script automatically creates and selects the `dineease_db` database with `utf8mb4_unicode_ci`)*.
+3. Verify that the database credentials in `dineease/config/db.php` match your local setup (default: `root` with an empty password).
 
 ### 3. Run the Native PHP Application
 Open your browser and navigate to:
@@ -112,9 +112,11 @@ http://localhost:8000/reservations
 
 ## 🔑 Default Test Accounts
 
-*(Update these credentials once the database seed data is finalized)*
-* **Admin:** `admin@dineease.com` / `admin123`
-* **Customer:** `customer@dineease.com` / `customer123`
+| Role | Email | Password |
+| :--- | :--- | :--- |
+| **Admin** | `admin@example.com` | `password` |
+| **Customer** | `john@gmail.com` | `password` |
+| **Customer** | `mary@gmail.com` | `password` |
 
 ---
 
