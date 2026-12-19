@@ -1,3 +1,8 @@
+CREATE DATABASE IF NOT EXISTS food_preorder_db
+    CHARACTER SET utf8mb4
+    COLLATE utf8mb4_unicode_ci;
+USE food_preorder_db;
+
 CREATE TABLE users (
     user_id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
@@ -72,9 +77,9 @@ CREATE TABLE order_items (
 INSERT INTO users
 (name, email, password, phone, role)
 VALUES
-('Admin', 'admin@example.com', '$2y$10$REPLACE_WITH_BCRYPT_HASH', '0123456789', 'Admin'),
-('John Tan', 'john@gmail.com', '$2y$10$REPLACE_WITH_BCRYPT_HASH', '01122334455', 'Customer'),
-('Mary Lee', 'mary@gmail.com', '$2y$10$REPLACE_WITH_BCRYPT_HASH', '01233445566', 'Customer');
+('Admin', 'admin@example.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0123456789', 'Admin'),
+('John Tan', 'john@gmail.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '01122334455', 'Customer'),
+('Mary Lee', 'mary@gmail.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '01233445566', 'Customer');
 
 INSERT INTO categories
 (category_name, description)
@@ -85,13 +90,13 @@ VALUES
 ('Snacks', 'Light meals and snacks');
 
 INSERT INTO menu_items
-(category_id, item_name, description, price, availability)
+(category_id, item_name, description, price, image,availability)
 VALUES
-(1, 'Chicken Rice', 'Steamed chicken with rice', 8.00, TRUE),
-(1, 'Fried Rice', 'Chinese-style fried rice', 7.50, TRUE),
-(2, 'Iced Lemon Tea', 'Refreshing lemon tea', 3.00, TRUE),
-(3, 'Chocolate Cake', 'Chocolate dessert cake', 6.00, TRUE),
-(4, 'French Fries', 'Crispy potato fries', 5.00, TRUE);
+(1, 'Chicken Rice', 'Steamed chicken with rice', 8.00, 'upload/chicken_rice.jpg', TRUE),
+(1, 'Fried Rice', 'Chinese-style fried rice', 7.50, 'upload/fried_rice.jpg', TRUE),
+(2, 'Iced Lemon Tea', 'Refreshing lemon tea', 3.00, 'upload/iced_lemon_tea.jpg', TRUE),
+(3, 'Chocolate Cake', 'Chocolate dessert cake', 6.00, 'upload/chocolate_cake.jpg', TRUE),
+(4, 'French Fries', 'Crispy potato fries', 5.00, 'upload/french_fries.jpg', TRUE);
 
 INSERT INTO orders
 (user_id, total_amount, order_status, collection_time)
