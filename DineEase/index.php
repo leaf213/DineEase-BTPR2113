@@ -23,11 +23,80 @@ $fullName = $_SESSION['full_name'] ?? '';
     <!-- Bootstrap 5 -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
     <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <!-- Custom CSS -->
     <link rel="stylesheet" href="assets/css/style.css">
+
+    <!-- DineEase Logo CSS -->
+    <style>
+        .de-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .de-brand-icon {
+            width: 40px;
+            height: 40px;
+            min-width: 40px;
+            border-radius: 12px;
+            background-color: #4A6B3E;
+            color: #FFFFFF;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .de-brand-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .de-brand-title {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 800;
+            font-size: 1.25rem;
+            line-height: 1.1;
+            color: #4A6B3E;
+            letter-spacing: -0.02em;
+        }
+
+        .de-brand-sub {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.72rem;
+            color: #64715E;
+            font-weight: 500;
+            line-height: 1.4;
+        }
+
+        .de-brand:hover .de-brand-title {
+            color: #39552F;
+        }
+
+        @media (max-width: 576px) {
+            .de-brand-icon {
+                width: 36px;
+                height: 36px;
+                min-width: 36px;
+                font-size: 1.1rem;
+            }
+
+            .de-brand-title {
+                font-size: 1.15rem;
+            }
+
+            .de-brand-sub {
+                font-size: 0.65rem;
+            }
+        }
+    </style>
 </head>
 
 <body>
@@ -37,14 +106,26 @@ $fullName = $_SESSION['full_name'] ?? '';
 
     <div class="container">
 
-        <a class="navbar-brand" href="index.php">
-            <span class="brand-icon">D</span>
-            DineEase
+        <!-- DINEEASE LOGO -->
+        <a class="de-brand" href="index.php">
+            <span class="de-brand-icon">
+                <i class="bi bi-cup-hot-fill"></i>
+            </span>
+
+            <div class="de-brand-text">
+                <div class="de-brand-title">DineEase</div>
+                <div class="de-brand-sub">
+                    Restaurant Ordering &amp; Reservation
+                </div>
+            </div>
         </a>
 
         <button class="navbar-toggler" type="button"
             data-bs-toggle="collapse"
-            data-bs-target="#mainNavbar">
+            data-bs-target="#mainNavbar"
+            aria-controls="mainNavbar"
+            aria-expanded="false"
+            aria-label="Toggle navigation">
 
             <span class="navbar-toggler-icon"></span>
 
@@ -60,6 +141,12 @@ $fullName = $_SESSION['full_name'] ?? '';
 
                 <li class="nav-item">
                     <a class="nav-link" href="menu.php">Menu</a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="http://localhost:8000/reservations/create">
+                        Reservation
+                    </a>
                 </li>
 
                 <li class="nav-item">
@@ -139,6 +226,11 @@ $fullName = $_SESSION['full_name'] ?? '';
                         Explore Our Menu →
                     </a>
 
+                    <a href="http://localhost:8000/reservations/create"
+                       class="btn btn-green ms-2">
+                        Reserve a Table →
+                    </a>
+
                 </div>
 
                 <div class="hero-features">
@@ -167,8 +259,8 @@ $fullName = $_SESSION['full_name'] ?? '';
 
                 <div class="hero-image">
 
-                    <img 
-                        src="images/hero-food.jpg" 
+                    <img
+                        src="images/hero-food.jpg"
                         alt="Fresh healthy food">
 
                 </div>
@@ -274,6 +366,35 @@ $fullName = $_SESSION['full_name'] ?? '';
 </section>
 
 
+<!-- RESERVATION SECTION -->
+<section class="py-5">
+
+    <div class="container">
+
+        <div class="p-4 p-md-5 rounded-4 text-center"
+             style="background-color: #FDF8F2;">
+
+            <span class="section-label">DINE WITH US</span>
+
+            <h2 class="mt-2">Planning to Dine In?</h2>
+
+            <p class="mb-4">
+                Reserve your table in advance and enjoy a comfortable
+                dining experience with DineEase.
+            </p>
+
+            <a href="http://localhost:8000/reservations/create"
+               class="btn btn-green">
+                Reserve a Table →
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+
 <!-- POPULAR DISHES -->
 <section class="popular-section">
 
@@ -299,7 +420,7 @@ $fullName = $_SESSION['full_name'] ?? '';
                 <div class="food-card">
 
                     <img
-                        src = "images/burger.jpg" 
+                        src="images/burger.jpg"
                         alt="Classic burger">
 
                     <div class="food-card-body">
@@ -327,7 +448,7 @@ $fullName = $_SESSION['full_name'] ?? '';
                 <div class="food-card">
 
                     <img
-                        src="images/pizza.jpg" 
+                        src="images/pizza.jpg"
                         alt="Italian pizza">
 
                     <div class="food-card-body">
@@ -355,7 +476,7 @@ $fullName = $_SESSION['full_name'] ?? '';
                 <div class="food-card">
 
                     <img
-                        src="images/salad.jpg" 
+                        src="images/salad.jpg"
                         alt="Fresh salad">
 
                     <div class="food-card-body">
@@ -447,6 +568,7 @@ $fullName = $_SESSION['full_name'] ?? '';
 
                 <a href="index.php">Home</a>
                 <a href="menu.php">Menu</a>
+                <a href="http://localhost:8000/reservations/create">Reservation</a>
                 <a href="pickup_orders.php">My Orders</a>
 
             </div>

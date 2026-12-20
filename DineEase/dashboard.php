@@ -18,10 +18,6 @@ if ($userRole !== 'admin') {
 
 $fullName = $_SESSION['full_name'] ?? 'Admin';
 
-$cartCount = isset($_SESSION['cart'])
-    ? array_sum($_SESSION['cart'])
-    : 0;
-
 $errorMessage = $_SESSION['error_msg'] ?? '';
 $successMessage = $_SESSION['success_msg'] ?? '';
 
@@ -43,15 +39,76 @@ $totalMenuItems = '—';
 
     <title>Dashboard | DineEase</title>
 
+    <!-- Bootstrap 5 -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
           rel="stylesheet">
 
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+          rel="stylesheet">
+
+    <!-- Font Awesome -->
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <!-- Custom CSS -->
     <link rel="stylesheet" href="assets/css/style.css">
 
     <style>
+        /* DINEEASE BRAND LOGO */
+
+        .de-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .de-brand-icon {
+            width: 40px;
+            height: 40px;
+            min-width: 40px;
+            border-radius: 12px;
+            background-color: #4A6B3E;
+            color: #FFFFFF;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .de-brand-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .de-brand-title {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 800;
+            font-size: 1.25rem;
+            line-height: 1.1;
+            color: #4A6B3E;
+            letter-spacing: -0.02em;
+        }
+
+        .de-brand-sub {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.72rem;
+            color: #64715E;
+            font-weight: 500;
+            line-height: 1.4;
+        }
+
+        .de-brand:hover .de-brand-title {
+            color: #39552F;
+        }
+
+        /* DASHBOARD PAGE */
+
         body {
             background: #FDF8F2;
             min-height: 100vh;
@@ -188,6 +245,8 @@ $totalMenuItems = '—';
             margin-top: 30px;
         }
 
+        /* RESPONSIVE */
+
         @media (max-width: 576px) {
             .dashboard-heading h1 {
                 font-size: 27px;
@@ -196,255 +255,281 @@ $totalMenuItems = '—';
             .welcome-card {
                 padding: 23px;
             }
+
+            .de-brand-icon {
+                width: 36px;
+                height: 36px;
+                min-width: 36px;
+                font-size: 1.1rem;
+            }
+
+            .de-brand-title {
+                font-size: 1.15rem;
+            }
+
+            .de-brand-sub {
+                font-size: 0.65rem;
+            }
         }
     </style>
 </head>
 
 <body>
 
-<!-- Navigation -->
-<nav class="navbar navbar-expand-lg navbar-light bg-white sticky-top shadow-sm">
+    <!-- ADMIN NAVIGATION -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white sticky-top shadow-sm">
 
-    <div class="container">
+        <div class="container">
 
-        <a class="navbar-brand fw-bold"
-           href="index.php"
-           style="color:#4A6B3E;">
-            DineEase
-        </a>
+            <!-- DINEEASE LOGO -->
+            <a class="de-brand" href="dashboard.php">
 
-        <button class="navbar-toggler"
-                type="button"
-                data-bs-toggle="collapse"
-                data-bs-target="#mainNavbar">
+                <span class="de-brand-icon">
+                    <i class="bi bi-cup-hot-fill"></i>
+                </span>
 
-            <span class="navbar-toggler-icon"></span>
+                <div class="de-brand-text">
+                    <div class="de-brand-title">DineEase</div>
+                    <div class="de-brand-sub">
+                        Restaurant Ordering &amp; Reservation
+                    </div>
+                </div>
 
-        </button>
+            </a>
 
-        <div class="collapse navbar-collapse" id="mainNavbar">
+            <button class="navbar-toggler border-0"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#mainNavbar"
+                    aria-controls="mainNavbar"
+                    aria-expanded="false"
+                    aria-label="Toggle navigation">
 
-            <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-3">
+                <span class="navbar-toggler-icon"></span>
 
-                <li class="nav-item">
-                    <a class="nav-link" href="index.php">Home</a>
-                </li>
+            </button>
 
-                <li class="nav-item">
-                    <a class="nav-link" href="menu.php">Menu</a>
-                </li>
+            <div class="collapse navbar-collapse" id="mainNavbar">
 
-                <li class="nav-item">
-                    <a class="nav-link" href="pickup_orders.php">My Orders</a>
-                </li>
+                <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-3">
 
-                <li class="nav-item">
-                    <a class="nav-link" href="cart.php">
-                        Cart (<?= (int)$cartCount ?>)
-                    </a>
-                </li>
+                    <li class="nav-item">
+                        <a class="nav-link active fw-bold"
+                           href="dashboard.php">
+                            Dashboard
+                        </a>
+                    </li>
 
-                <li class="nav-item">
-                    <a class="nav-link active fw-bold" href="dashboard.php">
-                        Dashboard
-                    </a>
-                </li>
+                    <li class="nav-item">
+                        <span class="nav-link">
+                            Hi, <?= htmlspecialchars($fullName) ?>
+                        </span>
+                    </li>
 
-                <li class="nav-item">
-                    <span class="nav-link">
-                        Hi, <?= htmlspecialchars($fullName) ?>
-                    </span>
-                </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="actions/logout.php">
+                            Logout
+                        </a>
+                    </li>
 
-            </ul>
+                </ul>
+
+            </div>
 
         </div>
 
-    </div>
+    </nav>
 
-</nav>
+    <!-- DASHBOARD HEADING -->
+    <section class="dashboard-heading">
 
-<!-- Dashboard Heading -->
-<section class="dashboard-heading">
+        <div class="container">
 
-    <div class="container">
-
-        <h1>Admin Dashboard</h1>
-
-        <p>Welcome back! Here is your DineEase overview.</p>
-
-    </div>
-
-</section>
-
-<!-- Dashboard Content -->
-<section class="dashboard-section">
-
-    <div class="container">
-
-        <?php if ($successMessage): ?>
-            <div class="alert alert-success">
-                <?= htmlspecialchars($successMessage) ?>
-            </div>
-        <?php endif; ?>
-
-        <?php if ($errorMessage): ?>
-            <div class="alert alert-danger">
-                <?= htmlspecialchars($errorMessage) ?>
-            </div>
-        <?php endif; ?>
-
-        <!-- Welcome Card -->
-        <div class="welcome-card">
-
-            <h3>
-                Welcome, <?= htmlspecialchars($fullName) ?>!
-            </h3>
+            <h1>Admin Dashboard</h1>
 
             <p>
-                Manage your DineEase food ordering system from here.
+                Welcome back! Here is your DineEase overview.
             </p>
 
         </div>
 
-        <!-- Summary Cards -->
-        <div class="row g-4 mb-5">
+    </section>
 
-            <div class="col-12 col-sm-6 col-lg-3">
+    <!-- DASHBOARD CONTENT -->
+    <section class="dashboard-section">
 
-                <div class="dashboard-card">
+        <div class="container">
 
-                    <div class="card-icon">
-                        <i class="fa-solid fa-receipt"></i>
+            <!-- Success Message -->
+            <?php if ($successMessage): ?>
+
+                <div class="alert alert-success">
+                    <?= htmlspecialchars($successMessage) ?>
+                </div>
+
+            <?php endif; ?>
+
+            <!-- Error Message -->
+            <?php if ($errorMessage): ?>
+
+                <div class="alert alert-danger">
+                    <?= htmlspecialchars($errorMessage) ?>
+                </div>
+
+            <?php endif; ?>
+
+            <!-- Welcome Card -->
+            <div class="welcome-card">
+
+                <h3>
+                    Welcome, <?= htmlspecialchars($fullName) ?>!
+                </h3>
+
+                <p>
+                    Manage your DineEase food ordering system from here.
+                </p>
+
+            </div>
+
+            <!-- Summary Cards -->
+            <div class="row g-4 mb-5">
+
+                <div class="col-12 col-sm-6 col-lg-3">
+
+                    <div class="dashboard-card">
+
+                        <div class="card-icon">
+                            <i class="fa-solid fa-receipt"></i>
+                        </div>
+
+                        <h3><?= htmlspecialchars($totalOrders) ?></h3>
+
+                        <p>Total Orders</p>
+
                     </div>
 
-                    <h3><?= $totalOrders ?></h3>
+                </div>
 
-                    <p>Total Orders</p>
+                <div class="col-12 col-sm-6 col-lg-3">
+
+                    <div class="dashboard-card">
+
+                        <div class="card-icon">
+                            <i class="fa-solid fa-clock"></i>
+                        </div>
+
+                        <h3><?= htmlspecialchars($pendingOrders) ?></h3>
+
+                        <p>Pending Orders</p>
+
+                    </div>
+
+                </div>
+
+                <div class="col-12 col-sm-6 col-lg-3">
+
+                    <div class="dashboard-card">
+
+                        <div class="card-icon">
+                            <i class="fa-solid fa-users"></i>
+                        </div>
+
+                        <h3><?= htmlspecialchars($totalCustomers) ?></h3>
+
+                        <p>Total Customers</p>
+
+                    </div>
+
+                </div>
+
+                <div class="col-12 col-sm-6 col-lg-3">
+
+                    <div class="dashboard-card">
+
+                        <div class="card-icon">
+                            <i class="fa-solid fa-utensils"></i>
+                        </div>
+
+                        <h3><?= htmlspecialchars($totalMenuItems) ?></h3>
+
+                        <p>Total Menu Items</p>
+
+                    </div>
 
                 </div>
 
             </div>
 
-            <div class="col-12 col-sm-6 col-lg-3">
+            <!-- Quick Links -->
+            <h5 class="section-title">Quick Access</h5>
 
-                <div class="dashboard-card">
+            <div class="row g-4">
 
-                    <div class="card-icon">
-                        <i class="fa-solid fa-clock"></i>
-                    </div>
+                <div class="col-12 col-md-6">
 
-                    <h3><?= $pendingOrders ?></h3>
+                    <a href="pickup_orders.php" class="quick-link-card">
 
-                    <p>Pending Orders</p>
+                        <div class="quick-link-icon">
+                            <i class="fa-solid fa-receipt"></i>
+                        </div>
+
+                        <div>
+                            <h6>View Orders</h6>
+                            <small>View pickup order history</small>
+                        </div>
+
+                    </a>
+
+                </div>
+
+                <div class="col-12 col-md-6">
+
+                    <a href="menu.php" class="quick-link-card">
+
+                        <div class="quick-link-icon">
+                            <i class="fa-solid fa-utensils"></i>
+                        </div>
+
+                        <div>
+                            <h6>View Menu</h6>
+                            <small>Browse available food items</small>
+                        </div>
+
+                    </a>
 
                 </div>
 
             </div>
 
-            <div class="col-12 col-sm-6 col-lg-3">
+            <!-- Integration Notice -->
+            <div class="integration-notice">
 
-                <div class="dashboard-card">
+                <i class="fa-solid fa-circle-info me-2"
+                   style="color:#F38C2C;"></i>
 
-                    <div class="card-icon">
-                        <i class="fa-solid fa-users"></i>
-                    </div>
-
-                    <h3><?= $totalCustomers ?></h3>
-
-                    <p>Total Customers</p>
-
-                </div>
-
-            </div>
-
-            <div class="col-12 col-sm-6 col-lg-3">
-
-                <div class="dashboard-card">
-
-                    <div class="card-icon">
-                        <i class="fa-solid fa-utensils"></i>
-                    </div>
-
-                    <h3><?= $totalMenuItems ?></h3>
-
-                    <p>Total Menu Items</p>
-
-                </div>
+                Dashboard statistics will be displayed after database integration.
 
             </div>
 
         </div>
 
-        <!-- Quick Links -->
-        <h5 class="section-title">Quick Access</h5>
+    </section>
 
-        <div class="row g-4">
+    <!-- FOOTER -->
+    <footer class="text-center py-4 bg-white border-top">
 
-            <div class="col-12 col-md-6">
+        <p class="mb-1 fw-bold" style="color:#4A6B3E;">
+            DineEase
+        </p>
 
-                <a href="pickup_orders.php" class="quick-link-card">
+        <small class="text-muted">
+            © <?= date('Y') ?> DineEase. All rights reserved.
+        </small>
 
-                    <div class="quick-link-icon">
-                        <i class="fa-solid fa-receipt"></i>
-                    </div>
+    </footer>
 
-                    <div>
-                        <h6>View Orders</h6>
-                        <small>View pickup order history</small>
-                    </div>
-
-                </a>
-
-            </div>
-
-            <div class="col-12 col-md-6">
-
-                <a href="menu.php" class="quick-link-card">
-
-                    <div class="quick-link-icon">
-                        <i class="fa-solid fa-utensils"></i>
-                    </div>
-
-                    <div>
-                        <h6>View Menu</h6>
-                        <small>Browse available food items</small>
-                    </div>
-
-                </a>
-
-            </div>
-
-        </div>
-
-        <!-- Integration Notice -->
-        <div class="integration-notice">
-
-            <i class="fa-solid fa-circle-info me-2"
-               style="color:#F38C2C;"></i>
-
-            Dashboard statistics will be displayed after database integration.
-
-        </div>
-
-    </div>
-
-</section>
-
-<!-- Footer -->
-<footer class="text-center py-4 bg-white border-top">
-
-    <p class="mb-1 fw-bold" style="color:#4A6B3E;">
-        DineEase
-    </p>
-
-    <small class="text-muted">
-        © <?= date('Y') ?> DineEase. All rights reserved.
-    </small>
-
-</footer>
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Bootstrap JavaScript -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 </body>
 </html>

@@ -36,9 +36,7 @@ $cartCount = isset($_SESSION['cart'])
     <title>Register | DineEase</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-
     <link rel="stylesheet" href="assets/css/style.css">
 
     <style>
@@ -163,57 +161,12 @@ $cartCount = isset($_SESSION['cart'])
 
 <body>
 
-    <!-- Navigation -->
-    <nav class="navbar navbar-expand-lg navbar-light bg-white sticky-top shadow-sm">
+    <!-- Navigation: Logo Only -->
+    <nav class="navbar navbar-light bg-white sticky-top shadow-sm">
         <div class="container">
-
             <a class="navbar-brand fw-bold" href="index.php" style="color:#4A6B3E;">
                 DineEase
             </a>
-
-            <button class="navbar-toggler" type="button"
-                data-bs-toggle="collapse" data-bs-target="#mainNavbar">
-
-                <span class="navbar-toggler-icon"></span>
-
-            </button>
-
-            <div class="collapse navbar-collapse" id="mainNavbar">
-
-                <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-3">
-
-                    <li class="nav-item">
-                        <a class="nav-link" href="index.php">Home</a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a class="nav-link" href="menu.php">Menu</a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a class="nav-link" href="pickup_orders.php">My Orders</a>
-                    </li>
-
-
-                    <li class="nav-item">
-                        <a class="nav-link" href="cart.php">
-                            Cart (<?= $cartCount ?>)
-                        </a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a class="nav-link" href="login.php">Login</a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a class="btn btn-success btn-sm px-3 active" href="register.php">
-                            Sign Up
-                        </a>
-                    </li>
-
-                </ul>
-
-            </div>
         </div>
     </nav>
 
@@ -236,14 +189,12 @@ $cartCount = isset($_SESSION['cart'])
                 Please fill in your details to register.
             </p>
 
-            <!-- Success Message -->
             <?php if ($successMessage): ?>
                 <div class="alert alert-success">
                     <?= htmlspecialchars($successMessage) ?>
                 </div>
             <?php endif; ?>
 
-            <!-- Error Message -->
             <?php if ($errorMessage): ?>
                 <div class="alert alert-danger">
                     <?= htmlspecialchars($errorMessage) ?>
@@ -252,9 +203,7 @@ $cartCount = isset($_SESSION['cart'])
 
             <form action="actions/register_process.php" method="POST">
 
-                <!-- Full Name -->
                 <div class="mb-3">
-
                     <label for="full_name" class="form-label">
                         Full Name
                     </label>
@@ -269,12 +218,9 @@ $cartCount = isset($_SESSION['cart'])
                         maxlength="100"
                         required
                         autocomplete="name">
-
                 </div>
 
-                <!-- Email -->
                 <div class="mb-3">
-
                     <label for="email" class="form-label">
                         Email Address
                     </label>
@@ -289,12 +235,9 @@ $cartCount = isset($_SESSION['cart'])
                         maxlength="100"
                         required
                         autocomplete="email">
-
                 </div>
 
-                <!-- Phone -->
                 <div class="mb-3">
-
                     <label for="phone" class="form-label">
                         Phone Number
                     </label>
@@ -309,18 +252,14 @@ $cartCount = isset($_SESSION['cart'])
                         maxlength="20"
                         required
                         autocomplete="tel">
-
                 </div>
 
-                <!-- Password -->
                 <div class="mb-3">
-
                     <label for="password" class="form-label">
                         Password
                     </label>
 
                     <div class="password-wrapper">
-
                         <input
                             type="password"
                             class="form-control"
@@ -338,22 +277,16 @@ $cartCount = isset($_SESSION['cart'])
                             aria-label="Show password">
 
                             <i class="fa-solid fa-eye-slash" id="eyeIcon1"></i>
-
                         </button>
-
                     </div>
-
                 </div>
 
-                <!-- Confirm Password -->
                 <div class="mb-4">
-
                     <label for="confirm_password" class="form-label">
                         Confirm Password
                     </label>
 
                     <div class="password-wrapper">
-
                         <input
                             type="password"
                             class="form-control"
@@ -371,23 +304,17 @@ $cartCount = isset($_SESSION['cart'])
                             aria-label="Show confirm password">
 
                             <i class="fa-solid fa-eye-slash" id="eyeIcon2"></i>
-
                         </button>
-
                     </div>
-
                 </div>
 
-                <!-- Register Button -->
                 <button type="submit" class="register-btn">
                     Create Account
                 </button>
 
             </form>
 
-            <!-- Login Link -->
             <div class="text-center mt-4">
-
                 <p class="text-muted mb-0">
                     Already have an account?
 
@@ -395,7 +322,6 @@ $cartCount = isset($_SESSION['cart'])
                         Login Now
                     </a>
                 </p>
-
             </div>
 
         </div>
@@ -404,7 +330,6 @@ $cartCount = isset($_SESSION['cart'])
 
     <!-- Footer -->
     <footer class="text-center py-4 bg-white border-top">
-
         <p class="mb-1 fw-bold" style="color:#4A6B3E;">
             DineEase
         </p>
@@ -412,11 +337,9 @@ $cartCount = isset($_SESSION['cart'])
         <small class="text-muted">
             © <?= date('Y') ?> DineEase. All rights reserved.
         </small>
-
     </footer>
 
     <script src="assets/js/register.js"></script>
-
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 </body>

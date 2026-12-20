@@ -1,4 +1,6 @@
+```php
 <?php
+
 session_start();
 
 if (!isset($_SESSION['cart']) || empty($_SESSION['cart'])) {
@@ -6,76 +8,124 @@ if (!isset($_SESSION['cart']) || empty($_SESSION['cart'])) {
     exit;
 }
 
-// Temporary menu data.
-// These IDs must match the IDs used in menu.php.
+
+// ========================================
+// TEMPORARY MENU DATA
+// These IDs must match the IDs used in menu.php
+// ========================================
+
 $menuItems = [
+
     1 => [
         'name' => 'Classic Beef Burger',
         'price' => 18.90,
         'image' => 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=700'
     ],
+
     2 => [
         'name' => 'Crispy Chicken Burger',
         'price' => 16.90,
         'image' => 'https://images.unsplash.com/photo-1606755962773-d324e0a13086?w=700'
     ],
+
     3 => [
         'name' => 'Italian Pepperoni Pizza',
         'price' => 25.90,
         'image' => 'https://images.unsplash.com/photo-1579751626657-72bc17010498?w=700'
     ],
+
     4 => [
         'name' => 'Margherita Pizza',
         'price' => 22.90,
         'image' => 'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=700'
     ],
+
     5 => [
         'name' => 'Fresh Garden Salad',
         'price' => 15.90,
         'image' => 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=700'
     ],
+
     6 => [
         'name' => 'Grilled Chicken Salad',
         'price' => 19.90,
         'image' => 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=700'
     ],
+
     7 => [
         'name' => 'Creamy Carbonara',
         'price' => 21.90,
         'image' => 'https://images.unsplash.com/photo-1612874742237-6526221588e3?w=700'
     ],
+
     8 => [
         'name' => 'Tomato Seafood Pasta',
         'price' => 24.90,
         'image' => 'https://images.unsplash.com/photo-1473093295043-cdd812d0e601?w=700'
     ]
+
 ];
 
+
+// ========================================
+// CHECKOUT VARIABLES
+// ========================================
+
 $total = 0;
+
 $cartCount = array_sum($_SESSION['cart']);
 
 $isLoggedIn = isset($_SESSION['user_id']);
+
 $fullName = $_SESSION['full_name'] ?? '';
 
-$today = date('Y-m-d');
 $minDate = date('Y-m-d', strtotime('+1 day'));
+
 ?>
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Checkout | DineEase</title>
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap CSS -->
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+        rel="stylesheet">
+
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- Global CSS -->
     <link rel="stylesheet" href="assets/css/style.css">
 
+
     <style>
+
+        /* ========================================
+           CHECKOUT PAGE
+        ======================================== */
+
         body {
             background: #FDF8F2;
         }
+
+
+        /* ========================================
+           CHECKOUT HEADING
+        ======================================== */
 
         .checkout-heading {
             text-align: center;
@@ -89,6 +139,11 @@ $minDate = date('Y-m-d', strtotime('+1 day'));
             color: #2C3527;
         }
 
+
+        /* ========================================
+           CHECKOUT SECTION
+        ======================================== */
+
         .checkout-section {
             padding-bottom: 75px;
         }
@@ -97,7 +152,7 @@ $minDate = date('Y-m-d', strtotime('+1 day'));
             background: white;
             border-radius: 15px;
             padding: 28px;
-            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
         }
 
         .section-title {
@@ -107,6 +162,11 @@ $minDate = date('Y-m-d', strtotime('+1 day'));
             margin-bottom: 22px;
         }
 
+
+        /* ========================================
+           FORM STYLES
+        ======================================== */
+
         .form-label {
             color: #2C3527;
             font-weight: 600;
@@ -115,22 +175,27 @@ $minDate = date('Y-m-d', strtotime('+1 day'));
         .form-control,
         .form-select {
             padding: 11px 13px;
-            border: 1px solid #ddd;
+            border: 1px solid #DDDDDD;
             border-radius: 8px;
         }
 
         .form-control:focus,
         .form-select:focus {
             border-color: #4A6B3E;
-            box-shadow: 0 0 0 0.2rem rgba(74,107,62,0.12);
+            box-shadow: 0 0 0 0.2rem rgba(74, 107, 62, 0.12);
         }
+
+
+        /* ========================================
+           ORDER ITEMS
+        ======================================== */
 
         .order-item {
             display: flex;
             align-items: center;
             gap: 15px;
             padding: 15px 0;
-            border-bottom: 1px solid #eee;
+            border-bottom: 1px solid #EEEEEE;
         }
 
         .order-item:last-child {
@@ -150,17 +215,27 @@ $minDate = date('Y-m-d', strtotime('+1 day'));
         }
 
         .order-item-price {
-            color: #777;
+            color: #777777;
             font-size: 14px;
         }
 
+
+        /* ========================================
+           ORDER SUMMARY
+        ======================================== */
+
         .summary-total {
-            border-top: 1px solid #eee;
+            border-top: 1px solid #EEEEEE;
             padding-top: 17px;
             margin-top: 17px;
             font-size: 19px;
             font-weight: 700;
         }
+
+
+        /* ========================================
+           CONFIRM BUTTON
+        ======================================== */
 
         .confirm-btn {
             width: 100%;
@@ -174,8 +249,13 @@ $minDate = date('Y-m-d', strtotime('+1 day'));
         }
 
         .confirm-btn:hover {
-            background: #db7418;
+            background: #DB7418;
         }
+
+
+        /* ========================================
+           BACK LINK
+        ======================================== */
 
         .back-link {
             color: #4A6B3E;
@@ -187,7 +267,13 @@ $minDate = date('Y-m-d', strtotime('+1 day'));
             text-decoration: underline;
         }
 
+
+        /* ========================================
+           RESPONSIVE DESIGN
+        ======================================== */
+
         @media (max-width: 576px) {
+
             .checkout-heading h1 {
                 font-size: 34px;
             }
@@ -195,265 +281,461 @@ $minDate = date('Y-m-d', strtotime('+1 day'));
             .checkout-box {
                 padding: 20px;
             }
+
         }
+
     </style>
+
 </head>
 
 <body>
 
-<!-- Navigation -->
-<nav class="navbar navbar-expand-lg navbar-light bg-white sticky-top shadow-sm">
-    <div class="container">
 
-        <a class="navbar-brand fw-bold" href="index.php" style="color:#4A6B3E;">
-            DineEase
-        </a>
+    <!-- ========================================
+         NAVBAR
+    ======================================== -->
 
-        <button class="navbar-toggler" type="button"
-                data-bs-toggle="collapse" data-bs-target="#mainNavbar">
-            <span class="navbar-toggler-icon"></span>
-        </button>
+    <nav class="navbar navbar-expand-lg navbar-light bg-white sticky-top shadow-sm">
 
-        <div class="collapse navbar-collapse" id="mainNavbar">
-            <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-3">
+        <div class="container">
 
-                <li class="nav-item">
-                    <a class="nav-link" href="index.php">Home</a>
-                </li>
+            <!-- DINEEASE LOGO -->
 
-                <li class="nav-item">
-                    <a class="nav-link" href="menu.php">Menu</a>
-                </li>
+            <a class="de-brand" href="index.php">
 
-                <li class="nav-item">
-                    <a class="nav-link" href="pickup_orders.php">My Orders</a>
-                </li>
+                <span class="de-brand-icon">
+                    <i class="bi bi-cup-hot-fill"></i>
+                </span>
 
-                <li class="nav-item">
-                    <a class="nav-link" href="http://localhost:8000/reservations/create">
-                        Reservation
-                    </a>
-                </li>
+                <div class="de-brand-text">
 
-                <li class="nav-item">
-                    <a class="nav-link" href="cart.php">
-                        Cart (<?= $cartCount ?>)
-                    </a>
-                </li>
+                    <div class="de-brand-title">
+                        DineEase
+                    </div>
 
-                <?php if ($isLoggedIn): ?>
-                    <li class="nav-item">
-                        <span class="nav-link">
-                            Hi, <?= htmlspecialchars($fullName) ?>
-                        </span>
-                    </li>
-                <?php else: ?>
-                    <li class="nav-item">
-                        <a class="nav-link" href="login.php">Login</a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a class="btn btn-success btn-sm px-3" href="register.php">
-                            Sign Up
-                        </a>
-                    </li>
-                <?php endif; ?>
-
-            </ul>
-        </div>
-    </div>
-</nav>
-
-<!-- Heading -->
-<section class="checkout-heading">
-    <div class="container">
-        <h1>Checkout</h1>
-        <p class="text-muted mt-2">
-            Almost there! Confirm your order and collection time.
-        </p>
-    </div>
-</section>
-
-<!-- Checkout Content -->
-<section class="checkout-section">
-    <div class="container">
-
-        <form method="POST" action="actions/order_create.php">
-
-            <div class="row g-4">
-
-                <!-- Collection Information -->
-                <div class="col-lg-7">
-
-                    <div class="checkout-box">
-
-                        <h5 class="section-title">
-                            Collection Information
-                        </h5>
-
-                        <div class="mb-4">
-                            <label class="form-label">
-                                Collection Date
-                            </label>
-
-                            <input type="date"
-                                   name="pickup_date"
-                                   class="form-control"
-                                   min="<?= $minDate ?>"
-                                   required>
-                        </div>
-
-                        <div class="mb-4">
-                            <label class="form-label">
-                                Collection Time
-                            </label>
-
-                            <select name="pickup_time"
-                                    class="form-select"
-                                    required>
-
-                                <option value="">Select a collection time</option>
-                                <option value="10:00">10:00 AM</option>
-                                <option value="10:30">10:30 AM</option>
-                                <option value="11:00">11:00 AM</option>
-                                <option value="11:30">11:30 AM</option>
-                                <option value="12:00">12:00 PM</option>
-                                <option value="12:30">12:30 PM</option>
-                                <option value="13:00">1:00 PM</option>
-                                <option value="13:30">1:30 PM</option>
-                                <option value="14:00">2:00 PM</option>
-                                <option value="14:30">2:30 PM</option>
-                                <option value="15:00">3:00 PM</option>
-                                <option value="15:30">3:30 PM</option>
-                                <option value="16:00">4:00 PM</option>
-                                <option value="16:30">4:30 PM</option>
-                                <option value="17:00">5:00 PM</option>
-                                <option value="17:30">5:30 PM</option>
-                                <option value="18:00">6:00 PM</option>
-
-                            </select>
-                        </div>
-
-                        <div class="mb-4">
-                            <label class="form-label">
-                                Order Notes
-                                <span class="text-muted fw-normal">(Optional)</span>
-                            </label>
-
-                            <textarea name="notes"
-                                      class="form-control"
-                                      rows="4"
-                                      maxlength="500"
-                                      placeholder="Any special requests for your order?"></textarea>
-                        </div>
-
-                        <div class="alert alert-light border small mb-0">
-                            <strong>Pickup Reminder:</strong>
-                            Please arrive at your selected collection time.
-                        </div>
-
+                    <div class="de-brand-sub">
+                        Restaurant Ordering &amp; Reservation
                     </div>
 
                 </div>
 
-                <!-- Order Summary -->
-                <div class="col-lg-5">
+            </a>
 
-                    <div class="checkout-box">
 
-                        <h5 class="section-title">
-                            Your Order
-                        </h5>
+            <!-- MOBILE NAVBAR TOGGLER -->
 
-                        <?php foreach ($_SESSION['cart'] as $itemId => $quantity): ?>
+            <button
+                class="navbar-toggler border-0"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#mainNavbar"
+                aria-controls="mainNavbar"
+                aria-expanded="false"
+                aria-label="Toggle navigation">
 
-                            <?php
-                            if (!isset($menuItems[$itemId])) {
-                                continue;
-                            }
+                <span class="navbar-toggler-icon"></span>
 
-                            $item = $menuItems[$itemId];
-                            $subtotal = $item['price'] * $quantity;
-                            $total += $subtotal;
-                            ?>
+            </button>
 
-                            <div class="order-item">
 
-                                <img src="<?= htmlspecialchars($item['image']) ?>"
-                                     alt="<?= htmlspecialchars($item['name']) ?>">
+            <!-- NAVIGATION LINKS -->
 
-                                <div class="flex-grow-1">
+            <div class="collapse navbar-collapse" id="mainNavbar">
 
-                                    <div class="order-item-name">
-                                        <?= htmlspecialchars($item['name']) ?>
-                                    </div>
+                <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-3">
 
-                                    <div class="order-item-price">
-                                        RM <?= number_format($item['price'], 2) ?>
-                                        × <?= (int)$quantity ?>
-                                    </div>
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.php">
+                            Home
+                        </a>
+                    </li>
 
-                                </div>
+                    <li class="nav-item">
+                        <a class="nav-link" href="menu.php">
+                            Menu
+                        </a>
+                    </li>
 
-                                <strong>
-                                    RM <?= number_format($subtotal, 2) ?>
-                                </strong>
+                    <li class="nav-item">
+                        <a
+                            class="nav-link"
+                            href="http://localhost:8000/reservations/create">
 
-                                <input type="hidden"
-                                       name="item_id[]"
-                                       value="<?= (int)$itemId ?>">
+                            Reservation
 
-                                <input type="hidden"
-                                       name="quantity[]"
-                                       value="<?= (int)$quantity ?>">
+                        </a>
+                    </li>
 
-                            </div>
+                    <li class="nav-item">
+                        <a class="nav-link" href="pickup_orders.php">
+                            My Orders
+                        </a>
+                    </li>
 
-                        <?php endforeach; ?>
+                    <li class="nav-item">
+                        <a class="nav-link" href="cart.php">
+                            Cart (<?= $cartCount ?>)
+                        </a>
+                    </li>
 
-                        <div class="d-flex justify-content-between mt-4">
-                            <span class="text-muted">Collection Fee</span>
-                            <span>RM 0.00</span>
-                        </div>
 
-                        <div class="d-flex justify-content-between summary-total">
-                            <span>Total</span>
-                            <span style="color:#4A6B3E;">
-                                RM <?= number_format($total, 2) ?>
+                    <?php if ($isLoggedIn): ?>
+
+                        <li class="nav-item">
+
+                            <span class="nav-link">
+                                Hi, <?= htmlspecialchars($fullName) ?>
                             </span>
-                        </div>
 
-                        <button type="submit"
-                                class="confirm-btn mt-4">
-                            Confirm Order →
-                        </button>
+                        </li>
 
-                        <a href="cart.php"
-                           class="back-link d-block text-center mt-3">
-                            ← Back to Cart
-                        </a>
+                        <li class="nav-item">
 
-                    </div>
+                            <a
+                                class="btn btn-outline-success btn-sm"
+                                href="actions/logout.php">
 
-                </div>
+                                Logout
+
+                            </a>
+
+                        </li>
+
+                    <?php else: ?>
+
+                        <li class="nav-item">
+
+                            <a class="nav-link" href="login.php">
+                                Login
+                            </a>
+
+                        </li>
+
+                        <li class="nav-item">
+
+                            <a
+                                class="btn btn-success btn-sm px-3"
+                                href="register.php">
+
+                                Sign Up
+
+                            </a>
+
+                        </li>
+
+                    <?php endif; ?>
+
+                </ul>
 
             </div>
 
-        </form>
+        </div>
 
-    </div>
-</section>
+    </nav>
 
-<!-- Footer -->
-<footer class="text-center py-4 bg-white border-top">
-    <p class="mb-1 fw-bold" style="color:#4A6B3E;">DineEase</p>
 
-    <small class="text-muted">
-        © <?= date('Y') ?> DineEase. All rights reserved.
-    </small>
-</footer>
+    <!-- ========================================
+         CHECKOUT HEADING
+    ======================================== -->
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <section class="checkout-heading">
+
+        <div class="container">
+
+            <h1>Checkout</h1>
+
+            <p class="text-muted mt-2">
+                Almost there! Confirm your order and collection time.
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <!-- ========================================
+         CHECKOUT CONTENT
+    ======================================== -->
+
+    <section class="checkout-section">
+
+        <div class="container">
+
+            <form method="POST" action="actions/order_create.php">
+
+                <div class="row g-4">
+
+
+                    <!-- COLLECTION INFORMATION -->
+
+                    <div class="col-lg-7">
+
+                        <div class="checkout-box">
+
+                            <h5 class="section-title">
+                                Collection Information
+                            </h5>
+
+
+                            <!-- COLLECTION DATE -->
+
+                            <div class="mb-4">
+
+                                <label class="form-label">
+                                    Collection Date
+                                </label>
+
+                                <input
+                                    type="date"
+                                    name="pickup_date"
+                                    class="form-control"
+                                    min="<?= $minDate ?>"
+                                    required>
+
+                            </div>
+
+
+                            <!-- COLLECTION TIME -->
+
+                            <div class="mb-4">
+
+                                <label class="form-label">
+                                    Collection Time
+                                </label>
+
+                                <select
+                                    name="pickup_time"
+                                    class="form-select"
+                                    required>
+
+                                    <option value="">
+                                        Select a collection time
+                                    </option>
+
+                                    <option value="10:00">10:00 AM</option>
+                                    <option value="10:30">10:30 AM</option>
+                                    <option value="11:00">11:00 AM</option>
+                                    <option value="11:30">11:30 AM</option>
+                                    <option value="12:00">12:00 PM</option>
+                                    <option value="12:30">12:30 PM</option>
+                                    <option value="13:00">1:00 PM</option>
+                                    <option value="13:30">1:30 PM</option>
+                                    <option value="14:00">2:00 PM</option>
+                                    <option value="14:30">2:30 PM</option>
+                                    <option value="15:00">3:00 PM</option>
+                                    <option value="15:30">3:30 PM</option>
+                                    <option value="16:00">4:00 PM</option>
+                                    <option value="16:30">4:30 PM</option>
+                                    <option value="17:00">5:00 PM</option>
+                                    <option value="17:30">5:30 PM</option>
+                                    <option value="18:00">6:00 PM</option>
+
+                                </select>
+
+                            </div>
+
+
+                            <!-- ORDER NOTES -->
+
+                            <div class="mb-4">
+
+                                <label class="form-label">
+
+                                    Order Notes
+
+                                    <span class="text-muted fw-normal">
+                                        (Optional)
+                                    </span>
+
+                                </label>
+
+                                <textarea
+                                    name="notes"
+                                    class="form-control"
+                                    rows="4"
+                                    maxlength="500"
+                                    placeholder="Any special requests for your order?"></textarea>
+
+                            </div>
+
+
+                            <!-- PICKUP REMINDER -->
+
+                            <div class="alert alert-light border small mb-0">
+
+                                <strong>Pickup Reminder:</strong>
+
+                                Please arrive at your selected collection time.
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- ORDER SUMMARY -->
+
+                    <div class="col-lg-5">
+
+                        <div class="checkout-box">
+
+                            <h5 class="section-title">
+                                Your Order
+                            </h5>
+
+
+                            <!-- CART ITEMS -->
+
+                            <?php foreach ($_SESSION['cart'] as $itemId => $quantity): ?>
+
+                                <?php
+
+                                if (!isset($menuItems[$itemId])) {
+                                    continue;
+                                }
+
+                                $item = $menuItems[$itemId];
+
+                                $subtotal = $item['price'] * $quantity;
+
+                                $total += $subtotal;
+
+                                ?>
+
+                                <div class="order-item">
+
+                                    <img
+                                        src="<?= htmlspecialchars($item['image']) ?>"
+                                        alt="<?= htmlspecialchars($item['name']) ?>">
+
+                                    <div class="flex-grow-1">
+
+                                        <div class="order-item-name">
+                                            <?= htmlspecialchars($item['name']) ?>
+                                        </div>
+
+                                        <div class="order-item-price">
+
+                                            RM <?= number_format($item['price'], 2) ?>
+
+                                            × <?= (int) $quantity ?>
+
+                                        </div>
+
+                                    </div>
+
+                                    <strong>
+                                        RM <?= number_format($subtotal, 2) ?>
+                                    </strong>
+
+
+                                    <!-- HIDDEN ITEM ID -->
+
+                                    <input
+                                        type="hidden"
+                                        name="item_id[]"
+                                        value="<?= (int) $itemId ?>">
+
+
+                                    <!-- HIDDEN QUANTITY -->
+
+                                    <input
+                                        type="hidden"
+                                        name="quantity[]"
+                                        value="<?= (int) $quantity ?>">
+
+                                </div>
+
+                            <?php endforeach; ?>
+
+
+                            <!-- COLLECTION FEE -->
+
+                            <div class="d-flex justify-content-between mt-4">
+
+                                <span class="text-muted">
+                                    Collection Fee
+                                </span>
+
+                                <span>
+                                    RM 0.00
+                                </span>
+
+                            </div>
+
+
+                            <!-- TOTAL -->
+
+                            <div class="d-flex justify-content-between summary-total">
+
+                                <span>
+                                    Total
+                                </span>
+
+                                <span style="color: #4A6B3E;">
+                                    RM <?= number_format($total, 2) ?>
+                                </span>
+
+                            </div>
+
+
+                            <!-- CONFIRM ORDER BUTTON -->
+
+                            <button
+                                type="submit"
+                                class="confirm-btn mt-4">
+
+                                Confirm Order →
+
+                            </button>
+
+
+                            <!-- BACK TO CART -->
+
+                            <a
+                                href="cart.php"
+                                class="back-link d-block text-center mt-3">
+
+                                ← Back to Cart
+
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </section>
+
+
+    <!-- ========================================
+         FOOTER
+    ======================================== -->
+
+    <footer class="text-center py-4 bg-white border-top">
+
+        <p class="mb-1 fw-bold" style="color: #4A6B3E;">
+            DineEase
+        </p>
+
+        <small class="text-muted">
+            © <?= date('Y') ?> DineEase. All rights reserved.
+        </small>
+
+    </footer>
+
+
+    <!-- BOOTSTRAP JAVASCRIPT -->
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 </body>
+
 </html>
+```

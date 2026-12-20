@@ -33,15 +33,89 @@ $orders = [];
 
     <title>My Orders | DineEase</title>
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-          rel="stylesheet">
+    <!-- Bootstrap -->
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
 
-    <link rel="stylesheet"
-          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <!-- Bootstrap Icons -->
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+        rel="stylesheet"
+    >
 
+    <!-- Font Awesome -->
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    >
+
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet"
+    >
+
+    <!-- Main CSS -->
     <link rel="stylesheet" href="assets/css/style.css">
 
     <style>
+        /* =========================
+           DINEEASE BRAND LOGO
+        ========================= */
+
+        .de-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .de-brand-icon {
+            width: 40px;
+            height: 40px;
+            min-width: 40px;
+            border-radius: 12px;
+            background-color: #4A6B3E;
+            color: #FFFFFF;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .de-brand-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .de-brand-title {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 800;
+            font-size: 1.25rem;
+            line-height: 1.1;
+            color: #4A6B3E;
+            letter-spacing: -0.02em;
+        }
+
+        .de-brand-sub {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.72rem;
+            color: #64715E;
+            font-weight: 500;
+            line-height: 1.4;
+        }
+
+        .de-brand:hover .de-brand-title {
+            color: #39552F;
+        }
+
+
+        /* =========================
+           ORDERS PAGE
+        ========================= */
+
         body {
             background: #FDF8F2;
             min-height: 100vh;
@@ -195,6 +269,11 @@ $orders = [];
             color: #555;
         }
 
+
+        /* =========================
+           RESPONSIVE DESIGN
+        ========================= */
+
         @media (max-width: 576px) {
             .orders-heading h1 {
                 font-size: 34px;
@@ -207,239 +286,329 @@ $orders = [];
             .order-card {
                 padding: 17px;
             }
+
+            .de-brand-icon {
+                width: 36px;
+                height: 36px;
+                min-width: 36px;
+                font-size: 1.1rem;
+            }
+
+            .de-brand-title {
+                font-size: 1.15rem;
+            }
+
+            .de-brand-sub {
+                font-size: 0.65rem;
+            }
         }
     </style>
 </head>
 
 <body>
 
-<!-- Navigation -->
-<nav class="navbar navbar-expand-lg navbar-light bg-white sticky-top shadow-sm">
+    <!-- =========================
+         NAVIGATION
+    ========================= -->
 
-    <div class="container">
+    <nav class="navbar navbar-expand-lg navbar-light bg-white sticky-top shadow-sm">
 
-        <a class="navbar-brand fw-bold"
-           href="index.php"
-           style="color:#4A6B3E;">
-            DineEase
-        </a>
+        <div class="container">
 
-        <button class="navbar-toggler"
+            <!-- DINEEASE LOGO -->
+            <a class="de-brand" href="index.php">
+
+                <span class="de-brand-icon">
+                    <i class="bi bi-cup-hot-fill"></i>
+                </span>
+
+                <div class="de-brand-text">
+                    <div class="de-brand-title">DineEase</div>
+
+                    <div class="de-brand-sub">
+                        Restaurant Ordering &amp; Reservation
+                    </div>
+                </div>
+
+            </a>
+
+            <!-- Mobile Toggle Button -->
+            <button
+                class="navbar-toggler border-0"
                 type="button"
                 data-bs-toggle="collapse"
-                data-bs-target="#mainNavbar">
+                data-bs-target="#mainNavbar"
+                aria-controls="mainNavbar"
+                aria-expanded="false"
+                aria-label="Toggle navigation"
+            >
+                <span class="navbar-toggler-icon"></span>
+            </button>
 
-            <span class="navbar-toggler-icon"></span>
+            <!-- Navigation Links -->
+            <div class="collapse navbar-collapse" id="mainNavbar">
 
-        </button>
+                <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-3">
 
-        <div class="collapse navbar-collapse" id="mainNavbar">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.php">
+                            Home
+                        </a>
+                    </li>
 
-            <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-3">
+                    <li class="nav-item">
+                        <a class="nav-link" href="menu.php">
+                            Menu
+                        </a>
+                    </li>
 
-                <li class="nav-item">
-                    <a class="nav-link" href="index.php">Home</a>
-                </li>
+                    <li class="nav-item">
+                        <a
+                            class="nav-link"
+                            href="http://localhost:8000/reservations/create"
+                        >
+                            Reservation
+                        </a>
+                    </li>
 
-                <li class="nav-item">
-                    <a class="nav-link" href="menu.php">Menu</a>
-                </li>
+                    <li class="nav-item">
+                        <a
+                            class="nav-link active fw-bold"
+                            href="pickup_orders.php"
+                        >
+                            My Orders
+                        </a>
+                    </li>
 
-                <li class="nav-item">
-                    <a class="nav-link active fw-bold"
-                       href="pickup_orders.php">
-                        My Orders
-                    </a>
-                </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="cart.php">
+                            Cart (<?= (int)$cartCount ?>)
+                        </a>
+                    </li>
 
-                <li class="nav-item">
-                    <a class="nav-link"
-                       href="http://localhost:8000/reservations/create">
-                        Reservation
-                    </a>
-                </li>
+                    <li class="nav-item">
+                        <span class="nav-link">
+                            Hi, <?= htmlspecialchars($fullName) ?>
+                        </span>
+                    </li>
 
-                <li class="nav-item">
-                    <a class="nav-link" href="cart.php">
-                        Cart (<?= (int)$cartCount ?>)
-                    </a>
-                </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="actions/logout.php">
+                            Logout
+                        </a>
+                    </li>
 
-                <li class="nav-item">
-                    <span class="nav-link">
-                        Hi, <?= htmlspecialchars($fullName) ?>
-                    </span>
-                </li>
+                </ul>
 
-            </ul>
+            </div>
 
         </div>
 
-    </div>
+    </nav>
 
-</nav>
 
-<!-- Heading -->
-<section class="orders-heading">
+    <!-- =========================
+         PAGE HEADING
+    ========================= -->
 
-    <div class="container">
+    <section class="orders-heading">
 
-        <h1>My Orders</h1>
+        <div class="container">
 
-        <p class="mt-2">
-            Track your food orders and collection status.
-        </p>
+            <h1>My Orders</h1>
 
-    </div>
+            <p class="mt-2">
+                Track your food orders and collection status.
+            </p>
 
-</section>
+        </div>
 
-<!-- Orders Content -->
-<section class="orders-section">
+    </section>
 
-    <div class="container">
 
-        <div class="orders-container">
+    <!-- =========================
+         ORDERS CONTENT
+    ========================= -->
 
-            <h5 class="section-title">
-                <i class="fa-solid fa-receipt me-2"
-                   style="color:#4A6B3E;"></i>
-                Order History
-            </h5>
+    <section class="orders-section">
 
-            <!-- Success Message -->
-            <?php if ($successMessage): ?>
+        <div class="container">
 
-                <div class="alert alert-success">
-                    <?= htmlspecialchars($successMessage) ?>
-                </div>
+            <div class="orders-container">
 
-            <?php endif; ?>
+                <h5 class="section-title">
 
-            <!-- Error Message -->
-            <?php if ($errorMessage): ?>
+                    <i
+                        class="fa-solid fa-receipt me-2"
+                        style="color:#4A6B3E;"
+                    ></i>
 
-                <div class="alert alert-danger">
-                    <?= htmlspecialchars($errorMessage) ?>
-                </div>
+                    Order History
 
-            <?php endif; ?>
+                </h5>
 
-            <?php if (empty($orders)): ?>
 
-                <!-- Empty Orders -->
-                <div class="empty-orders">
+                <!-- Success Message -->
+                <?php if ($successMessage): ?>
 
-                    <i class="fa-solid fa-bag-shopping"></i>
+                    <div class="alert alert-success">
+                        <?= htmlspecialchars($successMessage) ?>
+                    </div>
 
-                    <h4>No Orders Yet</h4>
+                <?php endif; ?>
 
-                    <p>
-                        You haven't placed any food orders yet.
-                        Explore our menu and place your first order!
-                    </p>
 
-                    <a href="menu.php" class="browse-btn">
-                        Browse Menu
-                        <i class="fa-solid fa-arrow-right ms-2"></i>
-                    </a>
+                <!-- Error Message -->
+                <?php if ($errorMessage): ?>
 
-                </div>
+                    <div class="alert alert-danger">
+                        <?= htmlspecialchars($errorMessage) ?>
+                    </div>
 
-            <?php else: ?>
+                <?php endif; ?>
 
-                <!-- Order Cards -->
-                <?php foreach ($orders as $order): ?>
 
-                    <div class="order-card">
+                <?php if (empty($orders)): ?>
 
-                        <div class="d-flex justify-content-between
-                                    align-items-start flex-wrap gap-3">
+                    <!-- Empty Orders -->
+                    <div class="empty-orders">
 
-                            <div>
+                        <i class="fa-solid fa-bag-shopping"></i>
 
-                                <div class="order-number">
-                                    Order #<?= (int)$order['order_id'] ?>
-                                </div>
+                        <h4>No Orders Yet</h4>
 
-                                <div class="order-info mt-2">
-                                    Order Date:
-                                    <?= htmlspecialchars($order['order_date']) ?>
-                                </div>
+                        <p>
+                            You haven't placed any food orders yet.
+                            Explore our menu and place your first order!
+                        </p>
 
-                                <div class="order-info">
-                                    Collection Time:
-                                    <?= htmlspecialchars($order['collection_time']) ?>
-                                </div>
+                        <a href="menu.php" class="browse-btn">
 
-                            </div>
+                            Browse Menu
 
-                            <span class="status-badge">
-                                <?= htmlspecialchars($order['order_status']) ?>
-                            </span>
+                            <i class="fa-solid fa-arrow-right ms-2"></i>
 
-                        </div>
-
-                        <div class="order-items">
-
-                            <?php foreach ($order['items'] as $item): ?>
-
-                                <div class="order-item-row">
-
-                                    <span>
-                                        <?= htmlspecialchars($item['item_name']) ?>
-                                        × <?= (int)$item['quantity'] ?>
-                                    </span>
-
-                                    <span>
-                                        RM <?= number_format($item['subtotal'], 2) ?>
-                                    </span>
-
-                                </div>
-
-                            <?php endforeach; ?>
-
-                        </div>
-
-                        <div class="d-flex justify-content-between
-                                    align-items-center mt-3">
-
-                            <span class="fw-semibold">
-                                Total Amount
-                            </span>
-
-                            <span class="order-total">
-                                RM <?= number_format($order['total_amount'], 2) ?>
-                            </span>
-
-                        </div>
+                        </a>
 
                     </div>
 
-                <?php endforeach; ?>
+                <?php else: ?>
 
-            <?php endif; ?>
+                    <!-- Order Cards -->
+                    <?php foreach ($orders as $order): ?>
+
+                        <div class="order-card">
+
+                            <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+
+                                <div>
+
+                                    <div class="order-number">
+                                        Order #<?= (int)$order['order_id'] ?>
+                                    </div>
+
+                                    <div class="order-info mt-2">
+                                        Order Date:
+                                        <?= htmlspecialchars($order['order_date']) ?>
+                                    </div>
+
+                                    <div class="order-info">
+                                        Collection Time:
+                                        <?= htmlspecialchars($order['collection_time']) ?>
+                                    </div>
+
+                                </div>
+
+
+                                <?php
+                                $status = strtolower($order['order_status']);
+
+                                $statusClass = match ($status) {
+                                    'pending' => 'status-pending',
+                                    'confirmed' => 'status-confirmed',
+                                    'preparing' => 'status-preparing',
+                                    'ready for collection' => 'status-ready',
+                                    'collected' => 'status-collected',
+                                    'cancelled' => 'status-cancelled',
+                                    default => ''
+                                };
+                                ?>
+
+                                <span class="status-badge <?= $statusClass ?>">
+                                    <?= htmlspecialchars($order['order_status']) ?>
+                                </span>
+
+                            </div>
+
+
+                            <!-- Order Items -->
+                            <div class="order-items">
+
+                                <?php foreach ($order['items'] as $item): ?>
+
+                                    <div class="order-item-row">
+
+                                        <span>
+                                            <?= htmlspecialchars($item['item_name']) ?>
+                                            × <?= (int)$item['quantity'] ?>
+                                        </span>
+
+                                        <span>
+                                            RM <?= number_format($item['subtotal'], 2) ?>
+                                        </span>
+
+                                    </div>
+
+                                <?php endforeach; ?>
+
+                            </div>
+
+
+                            <!-- Order Total -->
+                            <div class="d-flex justify-content-between align-items-center mt-3">
+
+                                <span class="fw-semibold">
+                                    Total Amount
+                                </span>
+
+                                <span class="order-total">
+                                    RM <?= number_format($order['total_amount'], 2) ?>
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    <?php endforeach; ?>
+
+                <?php endif; ?>
+
+            </div>
 
         </div>
 
-    </div>
+    </section>
 
-</section>
 
-<!-- Footer -->
-<footer class="text-center py-4 bg-white border-top">
+    <!-- =========================
+         FOOTER
+    ========================= -->
 
-    <p class="mb-1 fw-bold" style="color:#4A6B3E;">
-        DineEase
-    </p>
+    <footer class="text-center py-4 bg-white border-top">
 
-    <small class="text-muted">
-        © <?= date('Y') ?> DineEase. All rights reserved.
-    </small>
+        <p class="mb-1 fw-bold" style="color:#4A6B3E;">
+            DineEase
+        </p>
 
-</footer>
+        <small class="text-muted">
+            © <?= date('Y') ?> DineEase. All rights reserved.
+        </small>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    </footer>
+
+
+    <!-- Bootstrap JavaScript -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 </body>
 </html>

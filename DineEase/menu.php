@@ -18,7 +18,7 @@ $menuItems = [
         'description' => 'Crispy chicken fillet with fresh vegetables and creamy sauce.',
         'price' => 16.90,
         'category' => 'Burgers',
-        'image' => 'images/burger2.jpg'
+        'image' => 'images/burger2.jpeg'
     ],
     3 => [
         'name' => 'Italian Pepperoni Pizza',
@@ -32,7 +32,7 @@ $menuItems = [
         'description' => 'Fresh tomatoes, mozzarella cheese and aromatic basil.',
         'price' => 22.90,
         'category' => 'Pizza',
-        'image' => 'images/pizza2.jpg'
+        'image' => 'images/pizza2.jpeg'
     ],
     5 => [
         'name' => 'Fresh Garden Salad',
@@ -46,7 +46,7 @@ $menuItems = [
         'description' => 'Grilled chicken breast served with fresh greens.',
         'price' => 19.90,
         'category' => 'Salads',
-        'image' => 'images/salad2.jpg'
+        'image' => 'images/salad2.jpeg'
     ],
     7 => [
         'name' => 'Creamy Carbonara',
@@ -60,11 +60,9 @@ $menuItems = [
         'description' => 'Pasta with seafood and a delicious tomato sauce.',
         'price' => 24.90,
         'category' => 'Pasta',
-        'image' => 'images/pasta2.jpg'
+        'image' => 'images/pasta2.jpeg'
     ]
 ];
-
-$successMessage = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_to_cart'])) {
 
@@ -78,7 +76,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_to_cart'])) {
         $_SESSION['cart'][$itemId] = min(20, $currentQuantity + $quantity);
 
         $_SESSION['success_msg'] = 'Item successfully added to your cart!';
-
     }
 
     header('Location: menu.php');
@@ -99,358 +96,489 @@ unset($_SESSION['success_msg']);
 <html lang="en">
 
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Our Menu | DineEase</title>
+    <title>Our Menu | DineEase</title>
 
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css">
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
-<style>
-body {
-    background: #FDF8F2;
-}
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 
-.menu-heading {
-    padding: 65px 20px 35px;
-    text-align: center;
-}
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-.menu-heading h1 {
-    color: #2C3527;
-    font-family: 'Playfair Display', serif;
-    font-size: 45px;
-    font-weight: 700;
-}
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="assets/css/style.css">
 
-.menu-heading p {
-    color: #777;
-    margin-top: 12px;
-}
+    <style>
+        /* DINEEASE BRAND LOGO */
 
-.category-list {
-    display: flex;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-bottom: 40px;
-}
+        .de-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
 
-.category-btn {
-    border: 1px solid #4A6B3E;
-    color: #4A6B3E;
-    background: white;
-    padding: 9px 23px;
-    border-radius: 30px;
-    transition: 0.3s;
-}
+        .de-brand-icon {
+            width: 40px;
+            height: 40px;
+            min-width: 40px;
+            border-radius: 12px;
+            background-color: #4A6B3E;
+            color: #FFFFFF;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
 
-.category-btn:hover,
-.category-btn.active {
-    background: #4A6B3E;
-    color: white;
-}
+        .de-brand-text {
+            display: flex;
+            flex-direction: column;
+        }
 
-.menu-card {
-    background: white;
-    border-radius: 15px;
-    overflow: hidden;
-    height: 100%;
-    box-shadow: 0 5px 20px rgba(0,0,0,0.06);
-    transition: 0.3s;
-}
+        .de-brand-title {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 800;
+            font-size: 1.25rem;
+            line-height: 1.1;
+            color: #4A6B3E;
+            letter-spacing: -0.02em;
+        }
 
-.menu-card:hover {
-    transform: translateY(-6px);
-    box-shadow: 0 10px 25px rgba(0,0,0,0.10);
-}
+        .de-brand-sub {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.72rem;
+            color: #64715E;
+            font-weight: 500;
+            line-height: 1.4;
+        }
 
-.menu-card img {
-    width: 100%;
-    height: 210px;
-    object-fit: cover;
-}
+        .de-brand:hover .de-brand-title {
+            color: #39552F;
+        }
 
-.menu-card-body {
-    padding: 20px;
-}
+        /* MENU PAGE */
 
-.menu-card h5 {
-    color: #2C3527;
-    font-weight: 700;
-}
+        body {
+            background: #FDF8F2;
+        }
 
-.menu-description {
-    color: #777;
-    font-size: 14px;
-    min-height: 43px;
-}
+        .menu-heading {
+            padding: 65px 20px 35px;
+            text-align: center;
+        }
 
-.menu-price {
-    color: #4A6B3E;
-    font-size: 19px;
-    font-weight: 700;
-}
+        .menu-heading h1 {
+            color: #2C3527;
+            font-family: 'Playfair Display', serif;
+            font-size: 45px;
+            font-weight: 700;
+        }
 
-.menu-category {
-    display: inline-block;
-    background: #F1F5ED;
-    color: #4A6B3E;
-    padding: 5px 12px;
-    border-radius: 20px;
-    font-size: 12px;
-    margin-bottom: 12px;
-}
+        .menu-heading p {
+            color: #777;
+            margin-top: 12px;
+        }
 
-.quantity-control {
-    display: flex;
-    align-items: center;
-    border: 1px solid #ddd;
-    border-radius: 8px;
-    overflow: hidden;
-    height: 40px;
-}
+        .category-list {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 40px;
+        }
 
-.quantity-control button {
-    width: 35px;
-    height: 40px;
-    border: none;
-    background: #F1F5ED;
-    color: #4A6B3E;
-    font-size: 19px;
-    font-weight: 700;
-}
+        .category-btn {
+            border: 1px solid #4A6B3E;
+            color: #4A6B3E;
+            background: white;
+            padding: 9px 23px;
+            border-radius: 30px;
+            transition: 0.3s;
+        }
 
-.quantity-control button:hover {
-    background: #4A6B3E;
-    color: white;
-}
+        .category-btn:hover,
+        .category-btn.active {
+            background: #4A6B3E;
+            color: white;
+        }
 
-.quantity-control input {
-    width: 38px;
-    height: 40px;
-    border: none;
-    text-align: center;
-    outline: none;
-    background: white;
-}
+        .menu-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            height: 100%;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.06);
+            transition: 0.3s;
+        }
 
-.add-cart-btn {
-    background: #F38C2C;
-    color: white;
-    border: none;
-    padding: 9px 15px;
-    border-radius: 7px;
-    font-weight: 600;
-    transition: 0.3s;
-}
+        .menu-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.10);
+        }
 
-.add-cart-btn:hover {
-    background: #db7418;
-}
+        .menu-card img {
+            width: 100%;
+            height: 210px;
+            object-fit: cover;
+        }
 
-.menu-section {
-    padding-bottom: 75px;
-}
+        .menu-card-body {
+            padding: 20px;
+        }
 
-@media (max-width: 576px) {
-    .menu-heading h1 {
-        font-size: 34px;
-    }
-}
-</style>
+        .menu-card h5 {
+            color: #2C3527;
+            font-weight: 700;
+        }
+
+        .menu-description {
+            color: #777;
+            font-size: 14px;
+            min-height: 43px;
+        }
+
+        .menu-price {
+            color: #4A6B3E;
+            font-size: 19px;
+            font-weight: 700;
+        }
+
+        .menu-category {
+            display: inline-block;
+            background: #F1F5ED;
+            color: #4A6B3E;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-bottom: 12px;
+        }
+
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+            height: 40px;
+        }
+
+        .quantity-control button {
+            width: 35px;
+            height: 40px;
+            border: none;
+            background: #F1F5ED;
+            color: #4A6B3E;
+            font-size: 19px;
+            font-weight: 700;
+        }
+
+        .quantity-control button:hover {
+            background: #4A6B3E;
+            color: white;
+        }
+
+        .quantity-control input {
+            width: 38px;
+            height: 40px;
+            border: none;
+            text-align: center;
+            outline: none;
+            background: white;
+        }
+
+        .add-cart-btn {
+            background: #F38C2C;
+            color: white;
+            border: none;
+            padding: 9px 15px;
+            border-radius: 7px;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .add-cart-btn:hover {
+            background: #db7418;
+        }
+
+        .menu-section {
+            padding-bottom: 75px;
+        }
+
+        @media (max-width: 576px) {
+            .menu-heading h1 {
+                font-size: 34px;
+            }
+
+            .de-brand-icon {
+                width: 36px;
+                height: 36px;
+                min-width: 36px;
+                font-size: 1.1rem;
+            }
+
+            .de-brand-title {
+                font-size: 1.15rem;
+            }
+
+            .de-brand-sub {
+                font-size: 0.65rem;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
+<!-- NAVBAR -->
 <nav class="navbar navbar-expand-lg navbar-light bg-white sticky-top shadow-sm">
-<div class="container">
 
-<a class="navbar-brand fw-bold" href="index.php" style="color:#4A6B3E;">
-DineEase
-</a>
+    <div class="container">
 
-<button class="navbar-toggler" type="button"
-data-bs-toggle="collapse" data-bs-target="#mainNavbar">
-<span class="navbar-toggler-icon"></span>
-</button>
+        <!-- DINEEASE LOGO -->
+        <a class="de-brand" href="index.php">
+            <span class="de-brand-icon">
+                <i class="bi bi-cup-hot-fill"></i>
+            </span>
 
-<div class="collapse navbar-collapse" id="mainNavbar">
+            <div class="de-brand-text">
+                <div class="de-brand-title">DineEase</div>
+                <div class="de-brand-sub">
+                    Restaurant Ordering &amp; Reservation
+                </div>
+            </div>
+        </a>
 
-<ul class="navbar-nav ms-auto align-items-lg-center gap-lg-3">
+        <button class="navbar-toggler border-0" type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#mainNavbar"
+            aria-controls="mainNavbar"
+            aria-expanded="false"
+            aria-label="Toggle navigation">
 
-<li class="nav-item">
-<a class="nav-link" href="index.php">Home</a>
-</li>
+            <span class="navbar-toggler-icon"></span>
 
-<li class="nav-item">
-<a class="nav-link active fw-bold" href="menu.php">Menu</a>
-</li>
+        </button>
 
-<li class="nav-item">
-<a class="nav-link" href="pickup_orders.php">My Orders</a>
-</li>
+        <div class="collapse navbar-collapse" id="mainNavbar">
 
+            <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-3">
 
+                <li class="nav-item">
+                    <a class="nav-link" href="index.php">Home</a>
+                </li>
 
-<li class="nav-item">
-<a class="nav-link" href="cart.php">
-Cart (<?= $cartCount ?>)
-</a>
-</li>
+                <li class="nav-item">
+                    <a class="nav-link active fw-bold" href="menu.php">Menu</a>
+                </li>
 
-<?php if ($isLoggedIn): ?>
+                <li class="nav-item">
+                    <a class="nav-link" href="http://localhost:8000/reservations/create">
+                        Reservation
+                    </a>
+                </li>
 
-<li class="nav-item">
-<span class="nav-link">Hi, <?= htmlspecialchars($fullName) ?></span>
-</li>
+                <li class="nav-item">
+                    <a class="nav-link" href="pickup_orders.php">My Orders</a>
+                </li>
 
-<li class="nav-item">
-<a class="btn btn-outline-success btn-sm" href="actions/logout.php">
-Logout
-</a>
-</li>
+                <li class="nav-item">
+                    <a class="nav-link" href="cart.php">
+                        Cart (<?= $cartCount ?>)
+                    </a>
+                </li>
 
-<?php else: ?>
+                <?php if ($isLoggedIn): ?>
 
-<li class="nav-item">
-<a class="nav-link" href="login.php">Login</a>
-</li>
+                    <li class="nav-item">
+                        <span class="nav-link">
+                            Hi, <?= htmlspecialchars($fullName) ?>
+                        </span>
+                    </li>
 
-<li class="nav-item">
-<a class="btn btn-success btn-sm px-3" href="register.php">
-Sign Up
-</a>
-</li>
+                    <li class="nav-item">
+                        <a class="btn btn-outline-success btn-sm" href="actions/logout.php">
+                            Logout
+                        </a>
+                    </li>
 
-<?php endif; ?>
+                <?php else: ?>
 
-</ul>
-</div>
-</div>
+                    <li class="nav-item">
+                        <a class="nav-link" href="login.php">Login</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="btn btn-success btn-sm px-3" href="register.php">
+                            Sign Up
+                        </a>
+                    </li>
+
+                <?php endif; ?>
+
+            </ul>
+
+        </div>
+
+    </div>
+
 </nav>
 
+
+<!-- MENU HEADING -->
 <section class="menu-heading">
-<div class="container">
-<h1>Explore Our Menu</h1>
-<p>Fresh ingredients, delicious flavours, and something for everyone.</p>
-</div>
+
+    <div class="container">
+
+        <h1>Explore Our Menu</h1>
+
+        <p>
+            Fresh ingredients, delicious flavours, and something for everyone.
+        </p>
+
+    </div>
+
 </section>
 
+
+<!-- MENU SECTION -->
 <section class="menu-section">
-<div class="container">
 
-<?php if ($successMessage): ?>
-<div class="alert alert-success alert-dismissible fade show">
-<?= htmlspecialchars($successMessage) ?>
-<a href="cart.php" class="alert-link">View Cart</a>
-<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-</div>
-<?php endif; ?>
+    <div class="container">
 
-<div class="category-list">
+        <?php if ($successMessage): ?>
 
-<?php foreach ($categories as $category): ?>
+            <div class="alert alert-success alert-dismissible fade show">
 
-<button type="button"
-class="category-btn <?= $category === 'All' ? 'active' : '' ?>"
-onclick="filterMenu('<?= htmlspecialchars($category) ?>', this)">
+                <?= htmlspecialchars($successMessage) ?>
 
-<?= htmlspecialchars($category) ?>
+                <a href="cart.php" class="alert-link">View Cart</a>
 
-</button>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
 
-<?php endforeach; ?>
+            </div>
 
-</div>
+        <?php endif; ?>
 
-<div class="row g-4" id="menuContainer">
 
-<?php foreach ($menuItems as $id => $item): ?>
+        <!-- CATEGORY FILTER -->
+        <div class="category-list">
 
-<div class="col-12 col-sm-6 col-lg-3 menu-item"
-data-category="<?= htmlspecialchars($item['category']) ?>">
+            <?php foreach ($categories as $category): ?>
 
-<div class="menu-card">
+                <button type="button"
+                    class="category-btn <?= $category === 'All' ? 'active' : '' ?>"
+                    onclick="filterMenu('<?= htmlspecialchars($category) ?>', this)">
 
-<img src="<?= htmlspecialchars($item['image']) ?>"
-alt="<?= htmlspecialchars($item['name']) ?>"
-loading="lazy">
+                    <?= htmlspecialchars($category) ?>
 
-<div class="menu-card-body">
+                </button>
 
-<span class="menu-category">
-<?= htmlspecialchars($item['category']) ?>
-</span>
+            <?php endforeach; ?>
 
-<h5><?= htmlspecialchars($item['name']) ?></h5>
+        </div>
 
-<p class="menu-description">
-<?= htmlspecialchars($item['description']) ?>
-</p>
 
-<div class="d-flex justify-content-between align-items-center mb-3">
+        <!-- MENU ITEMS -->
+        <div class="row g-4" id="menuContainer">
 
-<span class="menu-price">
-RM <?= number_format($item['price'], 2) ?>
-</span>
+            <?php foreach ($menuItems as $id => $item): ?>
 
-</div>
+                <div class="col-12 col-sm-6 col-lg-3 menu-item"
+                    data-category="<?= htmlspecialchars($item['category']) ?>">
 
-<form method="POST" action="menu.php">
+                    <div class="menu-card">
 
-<input type="hidden" name="item_id" value="<?= $id ?>">
+                        <img src="<?= htmlspecialchars($item['image']) ?>"
+                            alt="<?= htmlspecialchars($item['name']) ?>"
+                            loading="lazy">
 
-<div class="d-flex gap-2 align-items-center">
+                        <div class="menu-card-body">
 
-<div class="quantity-control">
+                            <span class="menu-category">
+                                <?= htmlspecialchars($item['category']) ?>
+                            </span>
 
-<button type="button" onclick="changeQuantity(this, -1)">−</button>
+                            <h5><?= htmlspecialchars($item['name']) ?></h5>
 
-<input type="number"
-name="quantity"
-value="1"
-min="1"
-max="20"
-readonly>
+                            <p class="menu-description">
+                                <?= htmlspecialchars($item['description']) ?>
+                            </p>
 
-<button type="button" onclick="changeQuantity(this, 1)">+</button>
+                            <div class="d-flex justify-content-between align-items-center mb-3">
 
-</div>
+                                <span class="menu-price">
+                                    RM <?= number_format($item['price'], 2) ?>
+                                </span>
 
-<button type="submit"
-name="add_to_cart"
-class="add-cart-btn flex-grow-1">
+                            </div>
 
-+ Add to Cart
+                            <form method="POST" action="menu.php">
 
-</button>
+                                <input type="hidden" name="item_id" value="<?= $id ?>">
 
-</div>
+                                <div class="d-flex gap-2 align-items-center">
 
-</form>
+                                    <div class="quantity-control">
 
-</div>
-</div>
-</div>
+                                        <button type="button" onclick="changeQuantity(this, -1)">−</button>
 
-<?php endforeach; ?>
+                                        <input type="number"
+                                            name="quantity"
+                                            value="1"
+                                            min="1"
+                                            max="20"
+                                            readonly>
 
-</div>
-</div>
+                                        <button type="button" onclick="changeQuantity(this, 1)">+</button>
+
+                                    </div>
+
+                                    <button type="submit"
+                                        name="add_to_cart"
+                                        class="add-cart-btn flex-grow-1">
+
+                                        + Add to Cart
+
+                                    </button>
+
+                                </div>
+
+                            </form>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            <?php endforeach; ?>
+
+        </div>
+
+    </div>
+
 </section>
 
+
+<!-- FOOTER -->
 <footer class="text-center py-4 bg-white border-top">
 
-<p class="mb-1 fw-bold" style="color:#4A6B3E;">DineEase</p>
+    <p class="mb-1 fw-bold" style="color:#4A6B3E;">DineEase</p>
 
-<small class="text-muted">
-© <?= date('Y') ?> DineEase. All rights reserved.
-</small>
+    <small class="text-muted">
+        © <?= date('Y') ?> DineEase. All rights reserved.
+    </small>
 
 </footer>
 
+
+<!-- JAVASCRIPT -->
 <script>
 function changeQuantity(button, amount) {
 

@@ -1,4 +1,6 @@
+```php
 <?php
+
 session_start();
 
 if (isset($_SESSION['user_id'])) {
@@ -12,36 +14,63 @@ $successMessage = $_SESSION['success_msg'] ?? '';
 unset($_SESSION['error_msg'], $_SESSION['success_msg']);
 
 $email = $_SESSION['old_email'] ?? '';
+
 unset($_SESSION['old_email']);
 
 $cartCount = isset($_SESSION['cart'])
     ? array_sum($_SESSION['cart'])
     : 0;
+
 ?>
 
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Login | DineEase</title>
 
     <!-- Bootstrap CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link
+        rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
     <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
-    <!-- Main CSS -->
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- Global CSS -->
     <link rel="stylesheet" href="assets/css/style.css">
 
     <style>
+
+        /* ========================================
+           PAGE BACKGROUND
+        ======================================== */
+
         body {
             background: #FDF8F2;
             min-height: 100vh;
         }
+
+
+        /* ========================================
+           LOGIN SECTION
+        ======================================== */
 
         .login-section {
             min-height: calc(100vh - 150px);
@@ -54,25 +83,27 @@ $cartCount = isset($_SESSION['cart'])
         .login-card {
             width: 100%;
             max-width: 460px;
-            background: #fff;
+            background: #FFFFFF;
             padding: 40px;
             border-radius: 18px;
             box-shadow: 0 8px 30px rgba(0, 0, 0, 0.07);
         }
 
-        .login-logo {
-            color: #4A6B3E;
-            font-size: 32px;
-            font-weight: 800;
-            text-align: center;
-            margin-bottom: 8px;
-        }
 
-        .login-subtitle {
-            color: #777;
-            text-align: center;
+        /* ========================================
+           LOGIN CARD LOGO
+        ======================================== */
+
+        .login-logo {
+            display: flex;
+            justify-content: center;
             margin-bottom: 30px;
         }
+
+
+        /* ========================================
+           LOGIN HEADING
+        ======================================== */
 
         .login-card h2 {
             color: #2C3527;
@@ -82,6 +113,11 @@ $cartCount = isset($_SESSION['cart'])
             margin-bottom: 8px;
         }
 
+
+        /* ========================================
+           FORM STYLES
+        ======================================== */
+
         .form-label {
             color: #2C3527;
             font-weight: 600;
@@ -89,7 +125,7 @@ $cartCount = isset($_SESSION['cart'])
 
         .form-control {
             padding: 12px 14px;
-            border: 1px solid #ddd;
+            border: 1px solid #DDDDDD;
             border-radius: 8px;
         }
 
@@ -98,7 +134,11 @@ $cartCount = isset($_SESSION['cart'])
             box-shadow: 0 0 0 0.2rem rgba(74, 107, 62, 0.12);
         }
 
-        /* Password Eye Icon */
+
+        /* ========================================
+           PASSWORD TOGGLE
+        ======================================== */
+
         .password-wrapper {
             position: relative;
         }
@@ -114,7 +154,7 @@ $cartCount = isset($_SESSION['cart'])
             transform: translateY(-50%);
             border: none;
             background: transparent;
-            color: #777;
+            color: #777777;
             cursor: pointer;
             font-size: 17px;
             padding: 5px;
@@ -124,11 +164,15 @@ $cartCount = isset($_SESSION['cart'])
             color: #4A6B3E;
         }
 
-        /* Login Button */
+
+        /* ========================================
+           LOGIN BUTTON
+        ======================================== */
+
         .login-btn {
             width: 100%;
             background: #F38C2C;
-            color: white;
+            color: #FFFFFF;
             border: none;
             border-radius: 8px;
             padding: 13px;
@@ -137,11 +181,15 @@ $cartCount = isset($_SESSION['cart'])
         }
 
         .login-btn:hover {
-            background: #db7418;
-            color: white;
+            background: #DB7418;
+            color: #FFFFFF;
         }
 
-        /* Register Link */
+
+        /* ========================================
+           REGISTER LINK
+        ======================================== */
+
         .register-link {
             color: #4A6B3E;
             font-weight: 700;
@@ -152,81 +200,94 @@ $cartCount = isset($_SESSION['cart'])
             color: #F38C2C;
         }
 
+
+        /* ========================================
+           RESPONSIVE DESIGN
+        ======================================== */
+
         @media (max-width: 576px) {
+
             .login-card {
                 padding: 28px 22px;
             }
+
         }
+
     </style>
+
 </head>
 
 <body>
 
-    <!-- Navigation -->
-    <nav class="navbar navbar-expand-lg navbar-light bg-white sticky-top shadow-sm">
+    <!-- ========================================
+         NAVBAR - LOGO ONLY
+    ======================================== -->
+
+    <nav class="navbar navbar-light bg-white sticky-top shadow-sm">
+
         <div class="container">
 
-            <a class="navbar-brand fw-bold" href="index.php" style="color:#4A6B3E;">
-                DineEase
+            <a class="de-brand" href="index.php">
+
+                <span class="de-brand-icon">
+                    <i class="bi bi-cup-hot-fill"></i>
+                </span>
+
+                <div class="de-brand-text">
+
+                    <div class="de-brand-title">
+                        DineEase
+                    </div>
+
+                    <div class="de-brand-sub">
+                        Restaurant Ordering &amp; Reservation
+                    </div>
+
+                </div>
+
             </a>
 
-            <button class="navbar-toggler" type="button"
-                data-bs-toggle="collapse" data-bs-target="#mainNavbar">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-
-            <div class="collapse navbar-collapse" id="mainNavbar">
-
-                <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-3">
-
-                    <li class="nav-item">
-                        <a class="nav-link" href="index.php">Home</a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a class="nav-link" href="menu.php">Menu</a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a class="nav-link" href="pickup_orders.php">My Orders</a>
-                    </li>
-
-
-                    <li class="nav-item">
-                        <a class="nav-link" href="cart.php">
-                            Cart (<?= $cartCount ?>)
-                        </a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a class="nav-link active fw-bold" href="login.php">
-                            Login
-                        </a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a class="btn btn-success btn-sm px-3" href="register.php">
-                            Sign Up
-                        </a>
-                    </li>
-
-                </ul>
-            </div>
         </div>
+
     </nav>
 
-    <!-- Login Form -->
+
+    <!-- ========================================
+         LOGIN FORM
+    ======================================== -->
+
     <section class="login-section">
 
         <div class="login-card">
 
+            <!-- LOGIN LOGO -->
+
             <div class="login-logo">
-                DineEase
+
+                <a class="de-brand" href="index.php">
+
+                    <span class="de-brand-icon">
+                        <i class="bi bi-cup-hot-fill"></i>
+                    </span>
+
+                    <div class="de-brand-text">
+
+                        <div class="de-brand-title">
+                            DineEase
+                        </div>
+
+                        <div class="de-brand-sub">
+                            Restaurant Ordering &amp; Reservation
+                        </div>
+
+                    </div>
+
+                </a>
+
             </div>
 
-            <p class="login-subtitle">
-                Good food starts with a great experience.
-            </p>
+
+            <!-- LOGIN HEADING -->
 
             <h2>Welcome Back!</h2>
 
@@ -234,23 +295,35 @@ $cartCount = isset($_SESSION['cart'])
                 Please login to your account.
             </p>
 
-            <!-- Success Message -->
+
+            <!-- SUCCESS MESSAGE -->
+
             <?php if ($successMessage): ?>
+
                 <div class="alert alert-success">
                     <?= htmlspecialchars($successMessage) ?>
                 </div>
+
             <?php endif; ?>
 
-            <!-- Error Message -->
+
+            <!-- ERROR MESSAGE -->
+
             <?php if ($errorMessage): ?>
+
                 <div class="alert alert-danger">
                     <?= htmlspecialchars($errorMessage) ?>
                 </div>
+
             <?php endif; ?>
+
+
+            <!-- LOGIN FORM -->
 
             <form action="actions/login_process.php" method="POST">
 
-                <!-- Email -->
+                <!-- EMAIL -->
+
                 <div class="mb-3">
 
                     <label for="email" class="form-label">
@@ -269,7 +342,9 @@ $cartCount = isset($_SESSION['cart'])
 
                 </div>
 
-                <!-- Password -->
+
+                <!-- PASSWORD -->
+
                 <div class="mb-3">
 
                     <label for="password" class="form-label">
@@ -293,15 +368,20 @@ $cartCount = isset($_SESSION['cart'])
                             onclick="togglePassword()"
                             aria-label="Show password">
 
-                            <!-- Default: Closed Eye -->
-                            <i class="fa-solid fa-eye-slash" id="eyeIcon"></i>
+                            <i
+                                class="fa-solid fa-eye-slash"
+                                id="eyeIcon">
+                            </i>
 
                         </button>
 
                     </div>
+
                 </div>
 
-                <!-- Remember Me -->
+
+                <!-- REMEMBER ME -->
+
                 <div class="d-flex justify-content-between align-items-center mb-4">
 
                     <div class="form-check">
@@ -313,30 +393,40 @@ $cartCount = isset($_SESSION['cart'])
                             id="remember_me"
                             value="1">
 
-                        <label class="form-check-label small" for="remember_me">
+                        <label
+                            class="form-check-label small"
+                            for="remember_me">
+
                             Remember Me
+
                         </label>
 
                     </div>
 
                 </div>
 
-                <!-- Login Button -->
+
+                <!-- LOGIN BUTTON -->
+
                 <button type="submit" class="login-btn">
                     Login
                 </button>
 
             </form>
 
-            <!-- Register Link -->
+
+            <!-- REGISTER LINK -->
+
             <div class="text-center mt-4">
 
                 <p class="text-muted mb-0">
+
                     Don't have an account?
 
                     <a href="register.php" class="register-link">
                         Register Now
                     </a>
+
                 </p>
 
             </div>
@@ -345,10 +435,14 @@ $cartCount = isset($_SESSION['cart'])
 
     </section>
 
-    <!-- Footer -->
+
+    <!-- ========================================
+         FOOTER
+    ======================================== -->
+
     <footer class="text-center py-4 bg-white border-top">
 
-        <p class="mb-1 fw-bold" style="color:#4A6B3E;">
+        <p class="mb-1 fw-bold" style="color: #4A6B3E;">
             DineEase
         </p>
 
@@ -358,11 +452,14 @@ $cartCount = isset($_SESSION['cart'])
 
     </footer>
 
-    <!-- JavaScript -->
+
+    <!-- JAVASCRIPT -->
+
     <script src="assets/js/login.js"></script>
 
-    <!-- Bootstrap JavaScript -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 </body>
+
 </html>
+```
