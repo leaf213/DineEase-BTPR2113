@@ -96,25 +96,28 @@ VALUES
 INSERT INTO menu_items
 (name, category, description, price, image_path, is_available)
 VALUES
-('Chicken Rice', 'Main Course', 'Steamed chicken with rice', 8.00, 'uploads/chicken_rice.jpg', TRUE),
-('Fried Rice', 'Main Course', 'Chinese-style fried rice', 7.50, 'uploads/fried_rice.jpg', TRUE),
-('Iced Lemon Tea', 'Beverages', 'Refreshing lemon tea', 3.00, 'uploads/iced_lemon_tea.jpg', TRUE),
-('Chocolate Cake', 'Desserts', 'Chocolate dessert cake', 6.00, 'uploads/chocolate_cake.jpg', TRUE),
-('French Fries', 'Snacks', 'Crispy potato fries', 5.00, 'uploads/french_fries.jpg', TRUE);
+('Classic Beef Burger', 'Burgers', 'Juicy beef patty with fresh lettuce, tomato and special sauce.', 18.90, 'images/burger.jpg', TRUE),
+('Crispy Chicken Burger', 'Burgers', 'Crispy chicken fillet with fresh vegetables and creamy sauce.', 16.90, 'images/burger2.jpeg', TRUE),
+('Italian Pepperoni Pizza', 'Pizza', 'Classic pizza topped with mozzarella cheese and pepperoni.', 25.90, 'images/pizza.jpg', TRUE),
+('Margherita Pizza', 'Pizza', 'Fresh tomatoes, mozzarella cheese and aromatic basil.', 22.90, 'images/pizza2.jpeg', TRUE),
+('Fresh Garden Salad', 'Salads', 'A refreshing mix of seasonal vegetables and house dressing.', 15.90, 'images/salad.jpg', TRUE),
+('Grilled Chicken Salad', 'Salads', 'Grilled chicken breast served with fresh greens.', 19.90, 'images/salad2.jpeg', TRUE),
+('Creamy Carbonara', 'Pasta', 'Creamy pasta with parmesan cheese and a rich sauce.', 21.90, 'images/pasta.jpg', TRUE),
+('Tomato Seafood Pasta', 'Pasta', 'Pasta with seafood and a delicious tomato sauce.', 24.90, 'images/pasta2.jpeg', TRUE);
 
 INSERT INTO orders
 (user_id, pickup_date, pickup_time, total_amount, status, special_notes)
 VALUES
-(2, '2027-01-02', '12:30:00', 19.00, 'Preparing', 'Less ice for lemon tea'),
-(3, '2027-01-02', '13:00:00', 13.50, 'Pending', 'Extra cutlery please');
+(2, '2027-01-02', '12:30:00', 63.70, 'Preparing', 'Extra sauce on the side'),
+(3, '2027-01-02', '13:00:00', 39.80, 'Pending', 'Extra cutlery please');
 
 INSERT INTO order_items
 (order_id, item_id, quantity, unit_price, subtotal)
 VALUES
-(1, 1, 2, 8.00, 16.00),
-(1, 3, 1, 3.00, 3.00),
-(2, 2, 1, 7.50, 7.50),
-(2, 4, 1, 6.00, 6.00);
+(1, 1, 2, 18.90, 37.80),
+(1, 3, 1, 25.90, 25.90),
+(2, 2, 1, 16.90, 16.90),
+(2, 4, 1, 22.90, 22.90);
 
 INSERT INTO reservations
 (user_id, customer_name, customer_email, customer_phone, reservation_date, reservation_time, guest_count, special_requests, status)
