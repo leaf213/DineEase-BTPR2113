@@ -1,9 +1,16 @@
 <?php
 session_start();
 
-if (!isset($_SESSION['cart'])) {
+if (!isset($_SESSION['cart']) || !is_array($_SESSION['cart'])) {
     $_SESSION['cart'] = [];
 }
+
+
+/*
+|--------------------------------------------------------------------------
+| MENU ITEMS
+|--------------------------------------------------------------------------
+*/
 
 $menuItems = [
     1 => [
@@ -64,6 +71,13 @@ $menuItems = [
     ]
 ];
 
+
+/*
+|--------------------------------------------------------------------------
+| ADD TO CART
+|--------------------------------------------------------------------------
+*/
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_to_cart'])) {
 
     $itemId = (int) ($_POST['item_id'] ?? 0);
@@ -71,7 +85,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_to_cart'])) {
 
     if (isset($menuItems[$itemId]) && $quantity >= 1 && $quantity <= 20) {
 
-        $currentQuantity = $_SESSION['cart'][$itemId] ?? 0;
+        $currentQuantity = (int) ($_SESSION['cart'][$itemId] ?? 0);
 
         $_SESSION['cart'][$itemId] = min(20, $currentQuantity + $quantity);
 
@@ -82,85 +96,59 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_to_cart'])) {
     exit;
 }
 
+
+/*
+|--------------------------------------------------------------------------
+| SESSION DATA
+|--------------------------------------------------------------------------
+*/
+
 $cartCount = array_sum($_SESSION['cart']);
+
 $isLoggedIn = isset($_SESSION['user_id']);
+
 $fullName = $_SESSION['full_name'] ?? '';
 
 $categories = ['All', 'Burgers', 'Pizza', 'Salads', 'Pasta'];
 
 $successMessage = $_SESSION['success_msg'] ?? '';
+
 unset($_SESSION['success_msg']);
+
 ?>
 
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Our Menu | DineEase</title>
 
     <!-- Bootstrap 5 -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
 
     <!-- Bootstrap Icons -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+        rel="stylesheet"
+    >
 
     <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet"
+    >
 
     <!-- Custom CSS -->
     <link rel="stylesheet" href="assets/css/style.css">
 
     <style>
-        /* DINEEASE BRAND LOGO */
-
-        .de-brand {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            text-decoration: none;
-        }
-
-        .de-brand-icon {
-            width: 40px;
-            height: 40px;
-            min-width: 40px;
-            border-radius: 12px;
-            background-color: #4A6B3E;
-            color: #FFFFFF;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.2rem;
-        }
-
-        .de-brand-text {
-            display: flex;
-            flex-direction: column;
-        }
-
-        .de-brand-title {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-weight: 800;
-            font-size: 1.25rem;
-            line-height: 1.1;
-            color: #4A6B3E;
-            letter-spacing: -0.02em;
-        }
-
-        .de-brand-sub {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: 0.72rem;
-            color: #64715E;
-            font-weight: 500;
-            line-height: 1.4;
-        }
-
-        .de-brand:hover .de-brand-title {
-            color: #39552F;
-        }
 
         /* MENU PAGE */
 
@@ -185,6 +173,43 @@ unset($_SESSION['success_msg']);
             margin-top: 12px;
         }
 
+
+        /* SEARCH BAR */
+
+        .menu-search {
+            max-width: 550px;
+            margin: 0 auto 30px;
+            position: relative;
+        }
+
+        .menu-search input {
+            width: 100%;
+            height: 50px;
+            padding: 10px 50px 10px 18px;
+            border: 1px solid #E1E5DC;
+            border-radius: 10px;
+            background: #FFFFFF;
+            outline: none;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        .menu-search input:focus {
+            border-color: #4A6B3E;
+            box-shadow: 0 0 0 3px rgba(74, 107, 62, 0.1);
+        }
+
+        .menu-search i {
+            position: absolute;
+            right: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #4A6B3E;
+            font-size: 18px;
+        }
+
+
+        /* CATEGORY FILTER */
+
         .category-list {
             display: flex;
             justify-content: center;
@@ -207,6 +232,9 @@ unset($_SESSION['success_msg']);
             background: #4A6B3E;
             color: white;
         }
+
+
+        /* MENU CARDS */
 
         .menu-card {
             background: white;
@@ -259,6 +287,9 @@ unset($_SESSION['success_msg']);
             margin-bottom: 12px;
         }
 
+
+        /* QUANTITY CONTROL */
+
         .quantity-control {
             display: flex;
             align-items: center;
@@ -292,6 +323,9 @@ unset($_SESSION['success_msg']);
             background: white;
         }
 
+
+        /* ADD TO CART BUTTON */
+
         .add-cart-btn {
             background: #F38C2C;
             color: white;
@@ -306,93 +340,142 @@ unset($_SESSION['success_msg']);
             background: #db7418;
         }
 
+
+        /* MENU SECTION */
+
         .menu-section {
             padding-bottom: 75px;
         }
 
+        .no-results {
+            display: none;
+            text-align: center;
+            padding: 45px 20px;
+            color: #777;
+        }
+
+        .no-results i {
+            font-size: 40px;
+            color: #A8B59D;
+            margin-bottom: 12px;
+        }
+
+
+        /* RESPONSIVE */
+
         @media (max-width: 576px) {
+
             .menu-heading h1 {
                 font-size: 34px;
             }
 
-            .de-brand-icon {
-                width: 36px;
-                height: 36px;
-                min-width: 36px;
-                font-size: 1.1rem;
+            .menu-search {
+                margin-left: 10px;
+                margin-right: 10px;
             }
 
-            .de-brand-title {
-                font-size: 1.15rem;
-            }
-
-            .de-brand-sub {
-                font-size: 0.65rem;
-            }
         }
+
     </style>
+
 </head>
 
 <body>
 
-<!-- NAVBAR -->
+
+<!-- ========================================
+     NAVBAR
+========================================= -->
+
 <nav class="navbar navbar-expand-lg navbar-light bg-white sticky-top shadow-sm">
 
     <div class="container">
 
-        <!-- DINEEASE LOGO -->
+        <!-- LOGO -->
         <a class="de-brand" href="index.php">
+
             <span class="de-brand-icon">
                 <i class="bi bi-cup-hot-fill"></i>
             </span>
 
             <div class="de-brand-text">
-                <div class="de-brand-title">DineEase</div>
+
+                <div class="de-brand-title">
+                    DineEase
+                </div>
+
                 <div class="de-brand-sub">
                     Restaurant Ordering &amp; Reservation
                 </div>
+
             </div>
+
         </a>
 
-        <button class="navbar-toggler border-0" type="button"
+
+        <!-- MOBILE TOGGLE -->
+        <button
+            class="navbar-toggler border-0"
+            type="button"
             data-bs-toggle="collapse"
             data-bs-target="#mainNavbar"
             aria-controls="mainNavbar"
             aria-expanded="false"
-            aria-label="Toggle navigation">
-
+            aria-label="Toggle navigation"
+        >
             <span class="navbar-toggler-icon"></span>
-
         </button>
 
+
+        <!-- NAVIGATION LINKS -->
         <div class="collapse navbar-collapse" id="mainNavbar">
 
             <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-3">
 
                 <li class="nav-item">
-                    <a class="nav-link" href="index.php">Home</a>
+                    <a class="nav-link" href="index.php">
+                        Home
+                    </a>
                 </li>
 
                 <li class="nav-item">
-                    <a class="nav-link active fw-bold" href="menu.php">Menu</a>
+                    <a class="nav-link active fw-bold" href="menu.php">
+                        Menu
+                    </a>
                 </li>
 
                 <li class="nav-item">
-                    <a class="nav-link" href="http://localhost:8000/reservations/create">
+                    <a
+                        class="nav-link"
+                        href="http://localhost:8000/reservations/create"
+                    >
                         Reservation
                     </a>
                 </li>
 
-                <li class="nav-item">
-                    <a class="nav-link" href="pickup_orders.php">My Orders</a>
-                </li>
+                <?php if ($isLoggedIn): ?>
 
+                    <li class="nav-item">
+                        <a class="nav-link" href="pickup_orders.php">
+                            My Orders
+                        </a>
+                    </li>
+
+                <?php endif; ?>
+
+
+                <!-- CART -->
                 <li class="nav-item">
+
                     <a class="nav-link" href="cart.php">
-                        Cart (<?= $cartCount ?>)
+                        <i class="bi bi-cart3"></i>
+                        Cart (<?= (int) $cartCount ?>)
                     </a>
+
                 </li>
 
+
+                <!-- ACCOUNT -->
                 <?php if ($isLoggedIn): ?>
 
                     <li class="nav-item">
@@ -402,7 +485,10 @@ unset($_SESSION['success_msg']);
                     </li>
 
                     <li class="nav-item">
-                        <a class="btn btn-outline-success btn-sm" href="actions/logout.php">
+                        <a
+                            class="btn btn-outline-success btn-sm"
+                            href="actions/logout.php"
+                        >
                             Logout
                         </a>
                     </li>
@@ -410,11 +496,16 @@ unset($_SESSION['success_msg']);
                 <?php else: ?>
 
                     <li class="nav-item">
-                        <a class="nav-link" href="login.php">Login</a>
+                        <a class="nav-link" href="login.php">
+                            Login
+                        </a>
                     </li>
 
                     <li class="nav-item">
-                        <a class="btn btn-success btn-sm px-3" href="register.php">
+                        <a
+                            class="btn btn-success btn-sm px-3"
+                            href="register.php"
+                        >
                             Sign Up
                         </a>
                     </li>
@@ -430,12 +521,17 @@ unset($_SESSION['success_msg']);
 </nav>
 
 
-<!-- MENU HEADING -->
+<!-- ========================================
+     MENU HEADING
+========================================= -->
+
 <section class="menu-heading">
 
     <div class="container">
 
-        <h1>Explore Our Menu</h1>
+        <h1>
+            Explore Our Menu
+        </h1>
 
         <p>
             Fresh ingredients, delicious flavours, and something for everyone.
@@ -446,24 +542,50 @@ unset($_SESSION['success_msg']);
 </section>
 
 
-<!-- MENU SECTION -->
+<!-- ========================================
+     MENU SECTION
+========================================= -->
+
 <section class="menu-section">
 
     <div class="container">
 
+
+        <!-- SUCCESS MESSAGE -->
         <?php if ($successMessage): ?>
 
             <div class="alert alert-success alert-dismissible fade show">
 
                 <?= htmlspecialchars($successMessage) ?>
 
-                <a href="cart.php" class="alert-link">View Cart</a>
+                <a href="cart.php" class="alert-link">
+                    View Cart
+                </a>
 
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                ></button>
 
             </div>
 
         <?php endif; ?>
+
+
+        <!-- SEARCH BAR -->
+        <div class="menu-search">
+
+            <input
+                type="text"
+                id="menuSearch"
+                placeholder="Search for your favourite food..."
+                oninput="searchMenu()"
+            >
+
+            <i class="bi bi-search"></i>
+
+        </div>
 
 
         <!-- CATEGORY FILTER -->
@@ -471,12 +593,12 @@ unset($_SESSION['success_msg']);
 
             <?php foreach ($categories as $category): ?>
 
-                <button type="button"
+                <button
+                    type="button"
                     class="category-btn <?= $category === 'All' ? 'active' : '' ?>"
-                    onclick="filterMenu('<?= htmlspecialchars($category) ?>', this)">
-
+                    onclick="filterMenu('<?= htmlspecialchars($category) ?>', this)"
+                >
                     <?= htmlspecialchars($category) ?>
-
                 </button>
 
             <?php endforeach; ?>
@@ -489,27 +611,39 @@ unset($_SESSION['success_msg']);
 
             <?php foreach ($menuItems as $id => $item): ?>
 
-                <div class="col-12 col-sm-6 col-lg-3 menu-item"
-                    data-category="<?= htmlspecialchars($item['category']) ?>">
+                <div
+                    class="col-12 col-sm-6 col-lg-3 menu-item"
+                    data-category="<?= htmlspecialchars($item['category']) ?>"
+                    data-name="<?= htmlspecialchars(strtolower($item['name'])) ?>"
+                >
 
                     <div class="menu-card">
 
-                        <img src="<?= htmlspecialchars($item['image']) ?>"
+                        <!-- FOOD IMAGE -->
+                        <img
+                            src="<?= htmlspecialchars($item['image']) ?>"
                             alt="<?= htmlspecialchars($item['name']) ?>"
-                            loading="lazy">
+                            loading="lazy"
+                        >
 
+
+                        <!-- FOOD DETAILS -->
                         <div class="menu-card-body">
 
                             <span class="menu-category">
                                 <?= htmlspecialchars($item['category']) ?>
                             </span>
 
-                            <h5><?= htmlspecialchars($item['name']) ?></h5>
+                            <h5>
+                                <?= htmlspecialchars($item['name']) ?>
+                            </h5>
 
                             <p class="menu-description">
                                 <?= htmlspecialchars($item['description']) ?>
                             </p>
 
+
+                            <!-- PRICE -->
                             <div class="d-flex justify-content-between align-items-center mb-3">
 
                                 <span class="menu-price">
@@ -518,33 +652,54 @@ unset($_SESSION['success_msg']);
 
                             </div>
 
+
+                            <!-- ADD TO CART FORM -->
                             <form method="POST" action="menu.php">
 
-                                <input type="hidden" name="item_id" value="<?= $id ?>">
+                                <input
+                                    type="hidden"
+                                    name="item_id"
+                                    value="<?= $id ?>"
+                                >
 
                                 <div class="d-flex gap-2 align-items-center">
 
+                                    <!-- QUANTITY -->
                                     <div class="quantity-control">
 
-                                        <button type="button" onclick="changeQuantity(this, -1)">−</button>
+                                        <button
+                                            type="button"
+                                            onclick="changeQuantity(this, -1)"
+                                        >
+                                            −
+                                        </button>
 
-                                        <input type="number"
+                                        <input
+                                            type="number"
                                             name="quantity"
                                             value="1"
                                             min="1"
                                             max="20"
-                                            readonly>
+                                            readonly
+                                        >
 
-                                        <button type="button" onclick="changeQuantity(this, 1)">+</button>
+                                        <button
+                                            type="button"
+                                            onclick="changeQuantity(this, 1)"
+                                        >
+                                            +
+                                        </button>
 
                                     </div>
 
-                                    <button type="submit"
+
+                                    <!-- ADD TO CART -->
+                                    <button
+                                        type="submit"
                                         name="add_to_cart"
-                                        class="add-cart-btn flex-grow-1">
-
+                                        class="add-cart-btn flex-grow-1"
+                                    >
                                         + Add to Cart
-
                                     </button>
 
                                 </div>
@@ -561,25 +716,141 @@ unset($_SESSION['success_msg']);
 
         </div>
 
+
+        <!-- NO SEARCH RESULTS -->
+        <div class="no-results" id="noResults">
+
+            <i class="bi bi-search d-block"></i>
+
+            <h5>No matching food found</h5>
+
+            <p>
+                Try searching with another food name.
+            </p>
+
+        </div>
+
     </div>
 
 </section>
 
 
-<!-- FOOTER -->
-<footer class="text-center py-4 bg-white border-top">
+<!-- ========================================
+     FOOTER
+========================================= -->
 
-    <p class="mb-1 fw-bold" style="color:#4A6B3E;">DineEase</p>
+<footer class="footer">
 
-    <small class="text-muted">
-        © <?= date('Y') ?> DineEase. All rights reserved.
-    </small>
+    <div class="container">
+
+        <div class="row g-4">
+
+            <!-- BRAND -->
+            <div class="col-md-6">
+
+                <a href="index.php" class="footer-brand">
+                    DineEase
+                </a>
+
+                <p>
+                    Fresh food, easy ordering and convenient
+                    pickup — all in one place.
+                </p>
+
+            </div>
+
+
+            <!-- QUICK LINKS -->
+            <div class="col-md-3">
+
+                <h6>
+                    Quick Links
+                </h6>
+
+                <a href="index.php">
+                    Home
+                </a>
+
+                <a href="menu.php">
+                    Menu
+                </a>
+
+                <a href="http://localhost:8000/reservations/create">
+                    Reservation
+                </a>
+
+                <?php if ($isLoggedIn): ?>
+
+                    <a href="pickup_orders.php">
+                        My Orders
+                    </a>
+
+                <?php endif; ?>
+
+            </div>
+
+
+            <!-- ACCOUNT -->
+            <div class="col-md-3">
+
+                <h6>
+                    Account
+                </h6>
+
+                <?php if ($isLoggedIn): ?>
+
+                    <a href="actions/logout.php">
+                        Logout
+                    </a>
+
+                <?php else: ?>
+
+                    <a href="login.php">
+                        Login
+                    </a>
+
+                    <a href="register.php">
+                        Register
+                    </a>
+
+                <?php endif; ?>
+
+                <a href="cart.php">
+                    Shopping Cart
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <hr>
+
+
+        <!-- COPYRIGHT -->
+        <div class="footer-bottom">
+
+            © <?= date('Y') ?> DineEase. All Rights Reserved.
+
+        </div>
+
+    </div>
 
 </footer>
 
 
-<!-- JAVASCRIPT -->
+<!-- ========================================
+     JAVASCRIPT
+========================================= -->
+
 <script>
+
+/*
+|--------------------------------------------------------------------------
+| CHANGE QUANTITY
+|--------------------------------------------------------------------------
+*/
+
 function changeQuantity(button, amount) {
 
     const input = button.parentElement.querySelector('input');
@@ -588,34 +859,107 @@ function changeQuantity(button, amount) {
 
     quantity += amount;
 
-    if (quantity < 1) quantity = 1;
-    if (quantity > 20) quantity = 20;
+    if (quantity < 1) {
+        quantity = 1;
+    }
+
+    if (quantity > 20) {
+        quantity = 20;
+    }
 
     input.value = quantity;
 }
 
+
+/*
+|--------------------------------------------------------------------------
+| CATEGORY FILTER
+|--------------------------------------------------------------------------
+*/
+
+let selectedCategory = 'All';
+
 function filterMenu(category, button) {
 
-    const items = document.querySelectorAll('.menu-item');
+    selectedCategory = category;
+
     const buttons = document.querySelectorAll('.category-btn');
 
-    buttons.forEach(btn => btn.classList.remove('active'));
+    buttons.forEach(btn => {
+        btn.classList.remove('active');
+    });
 
     button.classList.add('active');
 
+    updateMenuDisplay();
+}
+
+
+/*
+|--------------------------------------------------------------------------
+| SEARCH MENU
+|--------------------------------------------------------------------------
+*/
+
+function searchMenu() {
+
+    updateMenuDisplay();
+}
+
+
+/*
+|--------------------------------------------------------------------------
+| UPDATE MENU DISPLAY
+|--------------------------------------------------------------------------
+*/
+
+function updateMenuDisplay() {
+
+    const searchInput = document.getElementById('menuSearch');
+
+    const searchValue = searchInput.value.toLowerCase().trim();
+
+    const items = document.querySelectorAll('.menu-item');
+
+    let visibleCount = 0;
+
     items.forEach(item => {
 
-        if (category === 'All' || item.dataset.category === category) {
+        const category = item.dataset.category;
+
+        const name = item.dataset.name;
+
+        const matchesCategory =
+            selectedCategory === 'All' ||
+            category === selectedCategory;
+
+        const matchesSearch =
+            name.includes(searchValue);
+
+        if (matchesCategory && matchesSearch) {
+
             item.style.display = '';
+
+            visibleCount++;
+
         } else {
+
             item.style.display = 'none';
+
         }
 
     });
+
+    document.getElementById('noResults').style.display =
+        visibleCount === 0 ? 'block' : 'none';
 }
+
 </script>
 
+
+<!-- BOOTSTRAP JS -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 </body>
+
 </html>

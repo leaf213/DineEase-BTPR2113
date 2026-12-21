@@ -1,4 +1,3 @@
-```php
 <?php
 
 session_start();
@@ -462,4 +461,3 @@ $cartCount = isset($_SESSION['cart'])
 </body>
 
 </html>
-```

@@ -36,7 +36,13 @@ $cartCount = isset($_SESSION['cart'])
     <title>Register | DineEase</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <link
+        rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
     <link rel="stylesheet" href="assets/css/style.css">
 
     <style>
@@ -151,6 +157,45 @@ $cartCount = isset($_SESSION['cart'])
             color: #F38C2C;
         }
 
+        /* Navbar Logo */
+        .de-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 11px;
+            text-decoration: none;
+        }
+
+        .de-brand-icon {
+            width: 43px;
+            height: 43px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #4A6B3E;
+            color: #FFFFFF;
+            border-radius: 12px;
+            font-size: 21px;
+        }
+
+        .de-brand-text {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.2;
+        }
+
+        .de-brand-title {
+            color: #4A6B3E;
+            font-size: 22px;
+            font-weight: 800;
+        }
+
+        .de-brand-sub {
+            color: #888888;
+            font-size: 10px;
+            font-weight: 500;
+            letter-spacing: 0.2px;
+        }
+
         @media (max-width: 576px) {
             .register-card {
                 padding: 28px 22px;
@@ -164,9 +209,23 @@ $cartCount = isset($_SESSION['cart'])
     <!-- Navigation: Logo Only -->
     <nav class="navbar navbar-light bg-white sticky-top shadow-sm">
         <div class="container">
-            <a class="navbar-brand fw-bold" href="index.php" style="color:#4A6B3E;">
-                DineEase
+
+            <a class="de-brand" href="index.php">
+
+                <span class="de-brand-icon">
+                    <i class="bi bi-cup-hot-fill"></i>
+                </span>
+
+                <span class="de-brand-text">
+                    <span class="de-brand-title">DineEase</span>
+
+                    <span class="de-brand-sub">
+                        Restaurant Ordering &amp; Reservation
+                    </span>
+                </span>
+
             </a>
+
         </div>
     </nav>
 
@@ -204,6 +263,7 @@ $cartCount = isset($_SESSION['cart'])
             <form action="actions/register_process.php" method="POST">
 
                 <div class="mb-3">
+
                     <label for="full_name" class="form-label">
                         Full Name
                     </label>
@@ -218,9 +278,11 @@ $cartCount = isset($_SESSION['cart'])
                         maxlength="100"
                         required
                         autocomplete="name">
+
                 </div>
 
                 <div class="mb-3">
+
                     <label for="email" class="form-label">
                         Email Address
                     </label>
@@ -235,9 +297,11 @@ $cartCount = isset($_SESSION['cart'])
                         maxlength="100"
                         required
                         autocomplete="email">
+
                 </div>
 
                 <div class="mb-3">
+
                     <label for="phone" class="form-label">
                         Phone Number
                     </label>
@@ -252,14 +316,17 @@ $cartCount = isset($_SESSION['cart'])
                         maxlength="20"
                         required
                         autocomplete="tel">
+
                 </div>
 
                 <div class="mb-3">
+
                     <label for="password" class="form-label">
                         Password
                     </label>
 
                     <div class="password-wrapper">
+
                         <input
                             type="password"
                             class="form-control"
@@ -277,16 +344,21 @@ $cartCount = isset($_SESSION['cart'])
                             aria-label="Show password">
 
                             <i class="fa-solid fa-eye-slash" id="eyeIcon1"></i>
+
                         </button>
+
                     </div>
+
                 </div>
 
                 <div class="mb-4">
+
                     <label for="confirm_password" class="form-label">
                         Confirm Password
                     </label>
 
                     <div class="password-wrapper">
+
                         <input
                             type="password"
                             class="form-control"
@@ -304,8 +376,11 @@ $cartCount = isset($_SESSION['cart'])
                             aria-label="Show confirm password">
 
                             <i class="fa-solid fa-eye-slash" id="eyeIcon2"></i>
+
                         </button>
+
                     </div>
+
                 </div>
 
                 <button type="submit" class="register-btn">
@@ -315,6 +390,7 @@ $cartCount = isset($_SESSION['cart'])
             </form>
 
             <div class="text-center mt-4">
+
                 <p class="text-muted mb-0">
                     Already have an account?
 
@@ -322,6 +398,7 @@ $cartCount = isset($_SESSION['cart'])
                         Login Now
                     </a>
                 </p>
+
             </div>
 
         </div>
@@ -330,6 +407,7 @@ $cartCount = isset($_SESSION['cart'])
 
     <!-- Footer -->
     <footer class="text-center py-4 bg-white border-top">
+
         <p class="mb-1 fw-bold" style="color:#4A6B3E;">
             DineEase
         </p>
@@ -337,9 +415,11 @@ $cartCount = isset($_SESSION['cart'])
         <small class="text-muted">
             © <?= date('Y') ?> DineEase. All rights reserved.
         </small>
+
     </footer>
 
     <script src="assets/js/register.js"></script>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 </body>
