@@ -3,10 +3,6 @@
 session_start();
 
 
-// ========================================
-// SESSION DATA
-// ========================================
-
 $cartCount = 0;
 
 if (isset($_SESSION['cart']) && is_array($_SESSION['cart'])) {
@@ -22,13 +18,6 @@ $successMessage = $_SESSION['success_msg'] ?? '';
 
 unset($_SESSION['error_msg'], $_SESSION['success_msg']);
 
-
-// ========================================
-// ORDERS DATA
-// ========================================
-
-// Database integration will be added later.
-// Orders must be retrieved from the database.
 
 $orders = [];
 
@@ -400,7 +389,7 @@ $orders = [];
         <!-- NAVIGATION LINKS -->
         <div class="collapse navbar-collapse" id="mainNavbar">
 
-            <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-3">
+            <ul class="navbar-nav mx-lg-auto align-items-lg-center gap-lg-3">
 
                 <!-- HOME -->
                 <li class="nav-item">
@@ -482,7 +471,7 @@ $orders = [];
                     <li class="nav-item">
 
                         <a
-                            class="btn btn-outline-success btn-sm"
+                            class="btn btn-outline-green btn-sm"
                             href="actions/logout.php"
                         >
                             Logout
@@ -506,7 +495,7 @@ $orders = [];
                     <li class="nav-item">
 
                         <a
-                            class="btn btn-success btn-sm px-3"
+                            class="btn btn-green btn-sm px-3"
                             href="register.php"
                         >
                             Sign Up

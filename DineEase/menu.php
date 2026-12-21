@@ -430,7 +430,7 @@ unset($_SESSION['success_msg']);
         <!-- NAVIGATION LINKS -->
         <div class="collapse navbar-collapse" id="mainNavbar">
 
-            <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-3">
+            <ul class="navbar-nav mx-lg-auto align-items-lg-center gap-lg-3">
 
                 <li class="nav-item">
                     <a class="nav-link" href="index.php">
@@ -467,7 +467,7 @@ unset($_SESSION['success_msg']);
                 <!-- CART -->
                 <li class="nav-item">
 
-                    <a class="nav-link" href="cart.php">
+                    <a class="nav-link" href="<?= $isLoggedIn ? 'cart.php' : 'login.php' ?>">
                         <i class="bi bi-cart3"></i>
                         Cart (<?= (int) $cartCount ?>)
                     </a>
@@ -486,7 +486,7 @@ unset($_SESSION['success_msg']);
 
                     <li class="nav-item">
                         <a
-                            class="btn btn-outline-success btn-sm"
+                            class="btn btn-outline-green btn-sm"
                             href="actions/logout.php"
                         >
                             Logout
@@ -503,7 +503,7 @@ unset($_SESSION['success_msg']);
 
                     <li class="nav-item">
                         <a
-                            class="btn btn-success btn-sm px-3"
+                            class="btn btn-green btn-sm px-3"
                             href="register.php"
                         >
                             Sign Up
@@ -558,7 +558,7 @@ unset($_SESSION['success_msg']);
 
                 <?= htmlspecialchars($successMessage) ?>
 
-                <a href="cart.php" class="alert-link">
+                <a href="<?= $isLoggedIn ? 'cart.php' : 'login.php' ?>" class="alert-link">
                     View Cart
                 </a>
 
@@ -815,7 +815,7 @@ unset($_SESSION['success_msg']);
 
                 <?php endif; ?>
 
-                <a href="cart.php">
+                <a href="<?= $isLoggedIn ? 'cart.php' : 'login.php' ?>">
                     Shopping Cart
                 </a>
 

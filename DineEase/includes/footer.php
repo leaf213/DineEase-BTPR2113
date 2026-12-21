@@ -54,7 +54,7 @@
                     </li>
 
                     <li class="mb-2">
-                        <a href="cart.php"
+                        <a href="<?= isset($_SESSION['user_id']) ? 'cart.php' : 'login.php' ?>"
                            class="text-decoration-none text-light">
                             Shopping Cart
                         </a>

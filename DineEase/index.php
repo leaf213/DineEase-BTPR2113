@@ -148,7 +148,7 @@ $fullName = $_SESSION['full_name'] ?? '';
             <!-- NAVIGATION LINKS -->
             <div class="collapse navbar-collapse" id="mainNavbar">
 
-                <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-3">
+                <ul class="navbar-nav mx-lg-auto align-items-lg-center gap-lg-3">
 
                     <!-- HOME -->
                     <li class="nav-item">
@@ -187,7 +187,7 @@ $fullName = $_SESSION['full_name'] ?? '';
 
                     <!-- CART -->
                     <li class="nav-item">
-                        <a class="nav-link" href="cart.php">
+                        <a class="nav-link" href="<?= $isLoggedIn ? 'cart.php' : 'login.php' ?>">
                             <i class="bi bi-cart3"></i>
                             Cart (<?= (int) $cartCount ?>)
                         </a>
@@ -204,7 +204,7 @@ $fullName = $_SESSION['full_name'] ?? '';
 
                         <li class="nav-item">
                             <a
-                                class="btn btn-outline-success btn-sm"
+                                class="btn btn-outline-green btn-sm"
                                 href="actions/logout.php"
                             >
                                 Logout
@@ -221,7 +221,7 @@ $fullName = $_SESSION['full_name'] ?? '';
 
                         <li class="nav-item">
                             <a
-                                class="btn btn-success btn-sm px-3"
+                                class="btn btn-green btn-sm px-3"
                                 href="register.php"
                             >
                                 Sign Up
@@ -377,7 +377,9 @@ $fullName = $_SESSION['full_name'] ?? '';
 
                     <div class="feature-card">
 
-                        <div class="feature-icon">🛒</div>
+                        <div class="feature-icon">
+                            <i class="bi bi-cart3"></i>
+                        </div>
 
                         <h4>Easy Pre-Order</h4>
 
@@ -678,7 +680,7 @@ $fullName = $_SESSION['full_name'] ?? '';
 
                     <?php endif; ?>
 
-                    <a href="cart.php">
+                    <a href="<?= $isLoggedIn ? 'cart.php' : 'login.php' ?>">
                         Shopping Cart
                     </a>
 

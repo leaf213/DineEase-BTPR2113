@@ -88,6 +88,29 @@ $cartCount = isset($_SESSION['cart'])
             box-shadow: 0 8px 30px rgba(0, 0, 0, 0.07);
         }
 
+        .auth-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: #64715E;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            margin-bottom: 22px;
+        }
+
+        .auth-back:hover {
+            color: #4A6B3E;
+        }
+
+        .auth-card-brand {
+            color: #4A6B3E;
+            font-size: 28px;
+            font-weight: 800;
+            text-align: center;
+            margin-bottom: 6px;
+        }
+
 
         /* ========================================
            LOGIN CARD LOGO
@@ -258,37 +281,13 @@ $cartCount = isset($_SESSION['cart'])
     <section class="login-section">
 
         <div class="login-card">
+            <a class="auth-back" href="index.php">
+                <i class="bi bi-arrow-left"></i>
+                Back to Home
+            </a>
 
-            <!-- LOGIN LOGO -->
-
-            <div class="login-logo">
-
-                <a class="de-brand" href="index.php">
-
-                    <span class="de-brand-icon">
-                        <i class="bi bi-cup-hot-fill"></i>
-                    </span>
-
-                    <div class="de-brand-text">
-
-                        <div class="de-brand-title">
-                            DineEase
-                        </div>
-
-                        <div class="de-brand-sub">
-                            Restaurant Ordering &amp; Reservation
-                        </div>
-
-                    </div>
-
-                </a>
-
-            </div>
-
-
-            <!-- LOGIN HEADING -->
-
-            <h2>Welcome Back!</h2>
+            <div class="auth-card-brand">DineEase</div>
+            <h2>Welcome Back</h2>
 
             <p class="text-muted text-center mb-4">
                 Please login to your account.

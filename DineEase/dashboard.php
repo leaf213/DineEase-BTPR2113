@@ -396,7 +396,7 @@ $totalMenuItems = '—';
 
             <div class="collapse navbar-collapse" id="mainNavbar">
 
-                <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-3">
+                <ul class="navbar-nav mx-lg-auto align-items-lg-center gap-lg-3">
 
                     <li class="nav-item">
 

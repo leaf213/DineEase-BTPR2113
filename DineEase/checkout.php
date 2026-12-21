@@ -1,6 +1,10 @@
 <?php
-
 session_start();
+
+if (!isset($_SESSION['user_id'])) {
+    header('Location: login.php');
+    exit;
+}
 
 
 // ========================================
@@ -344,7 +348,7 @@ $minDate = date('Y-m-d', strtotime('+1 day'));
 
             <div class="collapse navbar-collapse" id="mainNavbar">
 
-                <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-3">
+                <ul class="navbar-nav mx-lg-auto align-items-lg-center gap-lg-3">
 
                     <li class="nav-item">
 
@@ -414,7 +418,7 @@ $minDate = date('Y-m-d', strtotime('+1 day'));
                         <li class="nav-item">
 
                             <a
-                                class="btn btn-outline-success btn-sm"
+                                class="btn btn-outline-green btn-sm"
                                 href="actions/logout.php">
 
                                 Logout
@@ -436,7 +440,7 @@ $minDate = date('Y-m-d', strtotime('+1 day'));
                         <li class="nav-item">
 
                             <a
-                                class="btn btn-success btn-sm px-3"
+                                class="btn btn-green btn-sm px-3"
                                 href="register.php">
 
                                 Sign Up

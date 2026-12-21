@@ -68,6 +68,29 @@ $cartCount = isset($_SESSION['cart'])
             box-shadow: 0 8px 30px rgba(0, 0, 0, 0.07);
         }
 
+        .auth-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: #64715E;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            margin-bottom: 22px;
+        }
+
+        .auth-back:hover {
+            color: #4A6B3E;
+        }
+
+        .auth-card-brand {
+            color: #4A6B3E;
+            font-size: 28px;
+            font-weight: 800;
+            text-align: center;
+            margin-bottom: 6px;
+        }
+
         .register-logo {
             color: #4A6B3E;
             font-size: 32px;
@@ -233,15 +256,12 @@ $cartCount = isset($_SESSION['cart'])
     <section class="register-section">
 
         <div class="register-card">
+            <a class="auth-back" href="index.php">
+                <i class="bi bi-arrow-left"></i>
+                Back to Home
+            </a>
 
-            <div class="register-logo">
-                DineEase
-            </div>
-
-            <p class="register-subtitle">
-                Create your account and enjoy easy food ordering.
-            </p>
-
+            <div class="auth-card-brand">DineEase</div>
             <h2>Create Account</h2>
 
             <p class="text-muted text-center mb-4">

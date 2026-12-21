@@ -1,6 +1,11 @@
 <?php
 session_start();
 
+if (!isset($_SESSION['user_id'])) {
+    header('Location: login.php');
+    exit;
+}
+
 /*
 |--------------------------------------------------------------------------
 | CART INITIALIZATION
@@ -530,7 +535,7 @@ foreach ($_SESSION['cart'] as $itemId => $quantity) {
         <!-- NAVIGATION -->
         <div class="collapse navbar-collapse" id="mainNavbar">
 
-            <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-3">
+            <ul class="navbar-nav mx-lg-auto align-items-lg-center gap-lg-3">
 
                 <li class="nav-item">
                     <a class="nav-link" href="index.php">
@@ -583,7 +588,7 @@ foreach ($_SESSION['cart'] as $itemId => $quantity) {
 
                     <li class="nav-item">
                         <a
-                            class="btn btn-outline-success btn-sm"
+                            class="btn btn-outline-green btn-sm"
                             href="actions/logout.php"
                         >
                             Logout
@@ -600,7 +605,7 @@ foreach ($_SESSION['cart'] as $itemId => $quantity) {
 
                     <li class="nav-item">
                         <a
-                            class="btn btn-success btn-sm px-3"
+                            class="btn btn-green btn-sm px-3"
                             href="register.php"
                         >
                             Sign Up
