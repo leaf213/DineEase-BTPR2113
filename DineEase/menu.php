@@ -1,83 +1,71 @@
+
 <?php
+
 session_start();
 
+require_once "config/db.php";
+
+// Initialize shopping cart
 if (!isset($_SESSION['cart']) || !is_array($_SESSION['cart'])) {
     $_SESSION['cart'] = [];
 }
 
+// Initialize menu data
+$menuItems = [];
+$categories = ['All'];
 
-/*
-|--------------------------------------------------------------------------
-| MENU ITEMS
-|--------------------------------------------------------------------------
-*/
+// Retrieve categories and menu items
+try {
 
-$menuItems = [
-    1 => [
-        'name' => 'Classic Beef Burger',
-        'description' => 'Juicy beef patty with fresh lettuce, tomato and special sauce.',
-        'price' => 18.90,
-        'category' => 'Burgers',
-        'image' => 'images/burger.jpg'
-    ],
-    2 => [
-        'name' => 'Crispy Chicken Burger',
-        'description' => 'Crispy chicken fillet with fresh vegetables and creamy sauce.',
-        'price' => 16.90,
-        'category' => 'Burgers',
-        'image' => 'images/burger2.jpeg'
-    ],
-    3 => [
-        'name' => 'Italian Pepperoni Pizza',
-        'description' => 'Classic pizza topped with mozzarella cheese and pepperoni.',
-        'price' => 25.90,
-        'category' => 'Pizza',
-        'image' => 'images/pizza.jpg'
-    ],
-    4 => [
-        'name' => 'Margherita Pizza',
-        'description' => 'Fresh tomatoes, mozzarella cheese and aromatic basil.',
-        'price' => 22.90,
-        'category' => 'Pizza',
-        'image' => 'images/pizza2.jpeg'
-    ],
-    5 => [
-        'name' => 'Fresh Garden Salad',
-        'description' => 'A refreshing mix of seasonal vegetables and house dressing.',
-        'price' => 15.90,
-        'category' => 'Salads',
-        'image' => 'images/salad.jpg'
-    ],
-    6 => [
-        'name' => 'Grilled Chicken Salad',
-        'description' => 'Grilled chicken breast served with fresh greens.',
-        'price' => 19.90,
-        'category' => 'Salads',
-        'image' => 'images/salad2.jpeg'
-    ],
-    7 => [
-        'name' => 'Creamy Carbonara',
-        'description' => 'Creamy pasta with parmesan cheese and a rich sauce.',
-        'price' => 21.90,
-        'category' => 'Pasta',
-        'image' => 'images/pasta.jpg'
-    ],
-    8 => [
-        'name' => 'Tomato Seafood Pasta',
-        'description' => 'Pasta with seafood and a delicious tomato sauce.',
-        'price' => 24.90,
-        'category' => 'Pasta',
-        'image' => 'images/pasta2.jpeg'
-    ]
-];
+    // Get all categories
+    $categorySql = "SELECT category_name
+                    FROM categories
+                    ORDER BY category_name";
 
+    $categoryResult = $conn->query($categorySql);
 
-/*
-|--------------------------------------------------------------------------
-| ADD TO CART
-|--------------------------------------------------------------------------
-*/
+    while ($row = $categoryResult->fetch_assoc()) {
+        $categories[] = $row['category_name'];
+    }
 
+    // Get available menu items with category names
+    $menuSql = "SELECT
+                    mi.menu_item_id,
+                    mi.item_name,
+                    mi.description,
+                    mi.price,
+                    mi.image,
+                    c.category_name
+                FROM menu_items mi
+                INNER JOIN categories c
+                    ON mi.category_id = c.category_id
+                WHERE mi.availability = 1
+                ORDER BY c.category_name, mi.item_name";
+
+    $menuResult = $conn->query($menuSql);
+
+    while ($row = $menuResult->fetch_assoc()) {
+
+        $itemId = (int) $row['menu_item_id'];
+
+        // Store database data in an associative array
+        $menuItems[$itemId] = [
+            'name' => $row['item_name'],
+            'description' => $row['description'] ?? '',
+            'price' => (float) $row['price'],
+            'category' => $row['category_name'],
+            'image' => $row['image'] ?? ''
+        ];
+    }
+
+} catch (mysqli_sql_exception $e) {
+
+    error_log($e->getMessage());
+
+    $databaseError = "Unable to load menu items. Please try again later.";
+}
+
+// Add item to cart
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_to_cart'])) {
 
     $itemId = (int) ($_POST['item_id'] ?? 0);
@@ -96,26 +84,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_to_cart'])) {
     exit;
 }
 
-
-/*
-|--------------------------------------------------------------------------
-| SESSION DATA
-|--------------------------------------------------------------------------
-*/
-
+// Session information
 $cartCount = array_sum($_SESSION['cart']);
 
 $isLoggedIn = isset($_SESSION['user_id']);
 
 $fullName = $_SESSION['full_name'] ?? '';
 
-$categories = ['All', 'Burgers', 'Pizza', 'Salads', 'Pasta'];
-
 $successMessage = $_SESSION['success_msg'] ?? '';
 
 unset($_SESSION['success_msg']);
 
 ?>
+
 
 <!DOCTYPE html>
 <html lang="en">

@@ -1,27 +1,110 @@
+
 <?php
 
 session_start();
 
+require_once "config/db.php";
 
+date_default_timezone_set('Asia/Kuala_Lumpur');
+
+// Require login
+if (!isset($_SESSION['user_id'])) {
+    header("Location: login.php");
+    exit;
+}
+
+// Navbar information
 $cartCount = 0;
 
 if (isset($_SESSION['cart']) && is_array($_SESSION['cart'])) {
     $cartCount = array_sum($_SESSION['cart']);
 }
 
-$isLoggedIn = isset($_SESSION['user_id']);
-
+$isLoggedIn = true;
 $fullName = $_SESSION['full_name'] ?? '';
 
+
+// Flash messages
 $errorMessage = $_SESSION['error_msg'] ?? '';
 $successMessage = $_SESSION['success_msg'] ?? '';
 
 unset($_SESSION['error_msg'], $_SESSION['success_msg']);
 
 
+// Initialize orders
 $orders = [];
 
+$userId = (int) $_SESSION['user_id'];
+
+try {
+
+    // Retrieve orders belonging to the logged-in customer
+    $orderSql = "SELECT
+                    order_id,
+                    order_date,
+                    total_amount,
+                    order_status,
+                    collection_time,
+                    order_notes
+                 FROM orders
+                 WHERE user_id = ?
+                 ORDER BY order_date DESC";
+
+    $orderStmt = $conn->prepare($orderSql);
+
+    $orderStmt->bind_param("i", $userId);
+
+    $orderStmt->execute();
+
+    $orderResult = $orderStmt->get_result();
+
+    while ($order = $orderResult->fetch_assoc()) {
+
+        $orderId = (int) $order['order_id'];
+
+        $order['items'] = [];
+
+        // Retrieve items belonging to this order
+        $itemSql = "SELECT
+                        menu_items.item_name,
+                        order_items.quantity,
+                        order_items.unit_price,
+                        order_items.subtotal
+                    FROM order_items
+                    INNER JOIN menu_items
+                        ON order_items.menu_item_id =
+                           menu_items.menu_item_id
+                    WHERE order_items.order_id = ?";
+
+        $itemStmt = $conn->prepare($itemSql);
+
+        $itemStmt->bind_param("i", $orderId);
+
+        $itemStmt->execute();
+
+        $itemResult = $itemStmt->get_result();
+
+        while ($item = $itemResult->fetch_assoc()) {
+
+            $order['items'][] = $item;
+        }
+
+        $itemStmt->close();
+
+        $orders[] = $order;
+    }
+
+    $orderStmt->close();
+
+} catch (mysqli_sql_exception $e) {
+
+    error_log("My Orders Error: " . $e->getMessage());
+
+    $errorMessage = "Unable to load your orders. Please try again later.";
+}
+
 ?>
+
 
 <!DOCTYPE html>
 <html lang="en">

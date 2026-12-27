@@ -1,102 +1,98 @@
+
 <?php
+
 session_start();
 
+// Require login
 if (!isset($_SESSION['user_id'])) {
     header('Location: login.php');
     exit;
 }
 
-/*
-|--------------------------------------------------------------------------
-| CART INITIALIZATION
-|--------------------------------------------------------------------------
-*/
+// Connect to database
+require_once "config/db.php";
 
+// Initialize shopping cart
 if (!isset($_SESSION['cart']) || !is_array($_SESSION['cart'])) {
     $_SESSION['cart'] = [];
 }
 
+// Initialize variables
+$menuItems = [];
+$cartItems = [];
+$total = 0;
+$cartWarning = '';
+$databaseError = '';
 
-/*
-|--------------------------------------------------------------------------
-| MENU ITEMS
-|--------------------------------------------------------------------------
-*/
+$isLoggedIn = isset($_SESSION['user_id']);
+$fullName = $_SESSION['full_name'] ?? '';
 
-$menuItems = [
-    1 => [
-        'name' => 'Classic Beef Burger',
-        'description' => 'Juicy beef patty with fresh lettuce, tomato and special sauce.',
-        'price' => 18.90,
-        'category' => 'Burgers',
-        'image' => 'images/burger.jpg'
-    ],
+try {
 
-    2 => [
-        'name' => 'Crispy Chicken Burger',
-        'description' => 'Crispy chicken fillet with fresh vegetables and creamy sauce.',
-        'price' => 16.90,
-        'category' => 'Burgers',
-        'image' => 'images/burger2.jpeg'
-    ],
+    // Retrieve available menu items from database
+    $sql = "SELECT
+                mi.menu_item_id,
+                mi.item_name,
+                mi.description,
+                mi.price,
+                mi.image,
+                c.category_name
+            FROM menu_items mi
+            INNER JOIN categories c
+                ON mi.category_id = c.category_id
+            WHERE mi.availability = 1
+            ORDER BY mi.item_name";
 
-    3 => [
-        'name' => 'Italian Pepperoni Pizza',
-        'description' => 'Classic pizza topped with pepperoni and melted cheese.',
-        'price' => 25.90,
-        'category' => 'Pizza',
-        'image' => 'images/pizza.jpg'
-    ],
+    $result = $conn->query($sql);
 
-    4 => [
-        'name' => 'Margherita Pizza',
-        'description' => 'Traditional pizza with tomato sauce, mozzarella and basil.',
-        'price' => 22.90,
-        'category' => 'Pizza',
-        'image' => 'images/pizza2.jpeg'
-    ],
+    while ($row = $result->fetch_assoc()) {
 
-    5 => [
-        'name' => 'Fresh Garden Salad',
-        'description' => 'Fresh mixed vegetables served with a light dressing.',
-        'price' => 15.90,
-        'category' => 'Salads',
-        'image' => 'images/salad.jpg'
-    ],
+        $itemId = (int) $row['menu_item_id'];
 
-    6 => [
-        'name' => 'Grilled Chicken Salad',
-        'description' => 'Grilled chicken served with fresh garden vegetables.',
-        'price' => 19.90,
-        'category' => 'Salads',
-        'image' => 'images/salad2.jpeg'
-    ],
+        $menuItems[$itemId] = [
+            'name' => $row['item_name'],
+            'description' => $row['description'] ?? '',
+            'price' => (float) $row['price'],
+            'category' => $row['category_name'],
+            'image' => $row['image'] ?? ''
+        ];
+    }
 
-    7 => [
-        'name' => 'Creamy Carbonara',
-        'description' => 'Creamy pasta prepared with a rich and delicious sauce.',
-        'price' => 21.90,
-        'category' => 'Pasta',
-        'image' => 'images/pasta.jpg'
-    ],
+} catch (mysqli_sql_exception $e) {
 
-    8 => [
-        'name' => 'Tomato Seafood Pasta',
-        'description' => 'Pasta served with seafood in a rich tomato sauce.',
-        'price' => 24.90,
-        'category' => 'Pasta',
-        'image' => 'images/pasta2.jpeg'
-    ]
-];
+    error_log($e->getMessage());
 
+    $databaseError = "Unable to load your cart. Please try again later.";
+}
 
-/*
-|--------------------------------------------------------------------------
-| CART ACTIONS
-|--------------------------------------------------------------------------
-*/
+// Remove items that no longer exist or are unavailable
+if (empty($databaseError)) {
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $removedCount = 0;
+
+    foreach ($_SESSION['cart'] as $itemId => $quantity) {
+
+        $itemId = (int) $itemId;
+        $quantity = (int) $quantity;
+
+        if (!isset($menuItems[$itemId]) || $quantity < 1) {
+
+            unset($_SESSION['cart'][$itemId]);
+            $removedCount++;
+
+        } else {
+
+            $_SESSION['cart'][$itemId] = min(20, $quantity);
+        }
+    }
+
+    if ($removedCount > 0) {
+        $cartWarning = "Some items were removed because they are no longer available.";
+    }
+}
+
+// Handle cart actions
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && empty($databaseError)) {
 
     $action = $_POST['action'] ?? '';
     $itemId = (int) ($_POST['item_id'] ?? 0);
@@ -129,7 +125,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         unset($_SESSION['cart'][$itemId]);
     }
 
-    // Clear cart
+    // Clear entire cart
     elseif ($action === 'clear') {
 
         $_SESSION['cart'] = [];
@@ -139,34 +135,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     exit;
 }
 
-
-/*
-|--------------------------------------------------------------------------
-| USER AND CART INFORMATION
-|--------------------------------------------------------------------------
-*/
-
-$cartCount = 0;
-
-foreach ($_SESSION['cart'] as $quantity) {
-    $cartCount += (int) $quantity;
-}
-
-$isLoggedIn = isset($_SESSION['user_id']);
-$fullName = $_SESSION['full_name'] ?? '';
-
-$total = 0;
-$cartItems = [];
-
+// Calculate cart items and total amount
 foreach ($_SESSION['cart'] as $itemId => $quantity) {
 
     $itemId = (int) $itemId;
     $quantity = (int) $quantity;
 
-    if (
-        isset($menuItems[$itemId]) &&
-        $quantity > 0
-    ) {
+    if (isset($menuItems[$itemId]) && $quantity > 0) {
 
         $item = $menuItems[$itemId];
 
@@ -180,7 +155,11 @@ foreach ($_SESSION['cart'] as $itemId => $quantity) {
     }
 }
 
+// Calculate total quantity for navigation bar
+$cartCount = array_sum($_SESSION['cart']);
+
 ?>
+
 
 <!DOCTYPE html>
 <html lang="en">
@@ -639,6 +618,23 @@ foreach ($_SESSION['cart'] as $itemId => $quantity) {
             </p>
 
         </div>
+
+        
+        <?php if ($databaseError): ?>
+
+            <div class="alert alert-danger">
+             <?= htmlspecialchars($databaseError) ?>
+            </div>
+
+        <?php endif; ?>
+
+        <?php if ($cartWarning): ?>
+
+            <div class="alert alert-warning">
+              <?= htmlspecialchars($cartWarning) ?>
+            </div>
+
+        <?php endif; ?>
 
 
         <?php if (empty($cartItems)): ?>
