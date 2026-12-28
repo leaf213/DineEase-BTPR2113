@@ -21,12 +21,12 @@ DineEase is a database-driven web application designed for restaurants to manage
 
 | Role | Name | Student ID | Development Branch |
 | :--- | :--- | :--- | :--- |
-| **Project Leader** | *Yeah Jiah Xuan* | *B250035A* | `main` (Review & Merge) |
-| **System Analyst** | *(Your Name)* | *(Student ID)* | Documentation & Testing |
-| **Database Designer** | *(Your Name)* | *(Student ID)* | `feat/database` |
-| **Front-End Developer** | *(Your Name)* | *(Student ID)* | `feat/frontend` |
-| **Back-End Developer** | *Long Yi Han* | *B250248C* | `feat/backend-php` |
-| **Laravel MVC Developer** | *(Your Name)* | *(Student ID)* | `feat/laravel-reservation` |
+| **Project Leader** | Yeah Jiah Xuan | B250035A | `main` (Review & Merge) |
+| **System Analyst** | Koot Wen Liang | B250266C | Documentation & Testing |
+| **Database Designer** | Enosh Wong Zhi Qian | B250225C | `feat/database` |
+| **Front-End Developer** | Justin Chai Yu Hang | B250188C | `feat/frontend` |
+| **Back-End Developer** | Long Yi Han | B250248C | `feat/backend-php` |
+| **Laravel MVC Developer** | Loh Yu Jin | B250075A | `feat/laravel-reservation` |
 
 ---
 
