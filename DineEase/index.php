@@ -1,14 +1,53 @@
 <?php
 session_start();
 
+require_once "config/db.php";
+
+// Calculate cart quantity
 $cartCount = 0;
 
 if (isset($_SESSION['cart']) && is_array($_SESSION['cart'])) {
     $cartCount = array_sum($_SESSION['cart']);
 }
 
+// User session information
 $isLoggedIn = isset($_SESSION['user_id']);
 $fullName = $_SESSION['full_name'] ?? '';
+
+// Initialize popular menu items
+$popularItems = [];
+$databaseError = "";
+
+try {
+
+    // Retrieve available menu items from database
+    $sql = "SELECT
+                item_id,
+                name,
+                category,
+                description,
+                price,
+                image_path
+            FROM menu_items
+            WHERE is_available = 1
+            ORDER BY item_id DESC
+            LIMIT 4";
+
+    $result = $conn->query($sql);
+
+    while ($row = $result->fetch_assoc()) {
+
+        $popularItems[] = $row;
+
+    }
+
+} catch (mysqli_sql_exception $e) {
+
+    error_log($e->getMessage());
+
+    $databaseError = "Unable to load popular dishes.";
+
+}
 ?>
 
 <!DOCTYPE html>
@@ -454,6 +493,7 @@ $fullName = $_SESSION['full_name'] ?? '';
     </section>
 
 
+    
     <!-- POPULAR DISHES -->
     <section class="popular-section">
 
@@ -473,142 +513,90 @@ $fullName = $_SESSION['full_name'] ?? '';
 
             </div>
 
+        </div>
+
+        <?php if (!empty($databaseError)): ?>
+
+            <div class="alert alert-warning text-center">
+                <?= htmlspecialchars($databaseError) ?>
+            </div>
+
+        <?php elseif (empty($popularItems)): ?>
+
+            <p class="text-center">
+                No menu items are currently available.
+            </p>
+
+        <?php else: ?>
 
             <div class="row g-4">
 
-                <div class="col-12 col-sm-6 col-lg-3">
+                <?php foreach ($popularItems as $item): ?>
 
-                    <div class="food-card">
+                    <div class="col-12 col-sm-6 col-lg-3">
 
-                        <img
-                            src="images/burger.jpg"
-                            alt="Classic burger"
-                        >
+                        <div class="food-card">
 
-                        <div class="food-card-body">
+                            <?php
+                            $imagePath = $item['image_path'] ?? '';
 
-                            <span class="food-category">
-                                BURGER
-                            </span>
+                            if (
+                                empty($imagePath) ||
+                                !file_exists(__DIR__ . '/' . $imagePath)
+                            ) {
+                                $imagePath = 'images/hero-food.jpg';
+                            }
+                            ?>
 
-                            <h5>Classic Burger</h5>
+                            <img
+                                src="<?= htmlspecialchars($imagePath) ?>"
+                                alt="<?= htmlspecialchars($item['name']) ?>"
+                            >
 
-                            <p>
-                                A delicious classic burger.
-                            </p>
+                            <div class="food-card-body">
 
-                            <div class="food-card-footer">
-                                <span>RM 18.90</span>
-                                <a href="menu.php">View Menu →</a>
+                                <span class="food-category">
+                                    <?= htmlspecialchars(
+                                        strtoupper($item['category'])
+                                    ) ?>
+                                </span>
+
+                                <h5>
+                                    <?= htmlspecialchars($item['name']) ?>
+                                </h5>
+
+                                <p>
+                                    <?= htmlspecialchars(
+                                        $item['description'] ?? ''
+                                    ) ?>
+                                </p>
+
+                                <div class="food-card-footer">
+
+                                    <span>
+                                        RM <?= number_format(
+                                            (float) $item['price'],
+                                            2
+                                        ) ?>
+                                    </span>
+
+                                    <a href="menu.php">
+                                        View Menu →
+                                    </a>
+
+                                </div>
+
                             </div>
 
                         </div>
 
                     </div>
 
-                </div>
-
-
-                <div class="col-12 col-sm-6 col-lg-3">
-
-                    <div class="food-card">
-
-                        <img
-                            src="images/pizza.jpg"
-                            alt="Italian pizza"
-                        >
-
-                        <div class="food-card-body">
-
-                            <span class="food-category">
-                                PIZZA
-                            </span>
-
-                            <h5>Italian Pizza</h5>
-
-                            <p>
-                                Enjoy a delicious cheesy pizza.
-                            </p>
-
-                            <div class="food-card-footer">
-                                <span>RM 25.90</span>
-                                <a href="menu.php">View Menu →</a>
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-
-                <div class="col-12 col-sm-6 col-lg-3">
-
-                    <div class="food-card">
-
-                        <img
-                            src="images/salad.jpg"
-                            alt="Fresh salad"
-                        >
-
-                        <div class="food-card-body">
-
-                            <span class="food-category">
-                                SALAD
-                            </span>
-
-                            <h5>Fresh Garden Salad</h5>
-
-                            <p>
-                                A refreshing and healthy choice.
-                            </p>
-
-                            <div class="food-card-footer">
-                                <span>RM 15.90</span>
-                                <a href="menu.php">View Menu →</a>
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-
-                <div class="col-12 col-sm-6 col-lg-3">
-
-                    <div class="food-card">
-
-                        <img
-                            src="images/pasta.jpg"
-                            alt="Delicious pasta"
-                        >
-
-                        <div class="food-card-body">
-
-                            <span class="food-category">
-                                PASTA
-                            </span>
-
-                            <h5>Creamy Pasta</h5>
-
-                            <p>
-                                Rich and creamy pasta goodness.
-                            </p>
-
-                            <div class="food-card-footer">
-                                <span>RM 21.90</span>
-                                <a href="menu.php">View Menu →</a>
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                </div>
+                <?php endforeach; ?>
 
             </div>
 
+        <?php endif; ?>
 
             <div class="text-center mt-5">
 
@@ -621,6 +609,7 @@ $fullName = $_SESSION['full_name'] ?? '';
         </div>
 
     </section>
+
 
 
     <!-- FOOTER -->

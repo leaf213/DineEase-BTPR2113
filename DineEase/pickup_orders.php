@@ -824,6 +824,157 @@ try {
                             </span>
 
                         </div>
+                        
+                        <!-- ORDER ACTIONS -->
+                        <div class="mt-4 pt-3 border-top">
+
+                            <?php if ($isAdmin): ?>
+
+                                <!-- ADMIN: UPDATE ORDER STATUS -->
+                                <form action="actions/order_update.php"
+                                    method="POST"
+                                    class="d-flex flex-wrap align-items-center gap-2">
+
+                                    <input type="hidden"
+                                        name="order_id"
+                                        value="<?= (int) $order['order_id'] ?>">
+
+                                    <label class="fw-semibold">
+                                        Update Status:
+                                    </label>
+
+                                    <select name="status"
+                                            class="form-select"
+                                            style="max-width: 200px;"
+                                            required>
+
+                                        <?php
+                                        $statuses = [
+                                            'Pending',
+                                            'Preparing',
+                                            'Ready',
+                                            'Completed',
+                                            'Cancelled'
+                                        ];
+
+                                        foreach ($statuses as $statusOption):
+                                        ?>
+
+                                            <option value="<?= htmlspecialchars($statusOption) ?>"
+                                                <?= $order['status'] === $statusOption ? 'selected' : '' ?>>
+
+                                                <?= htmlspecialchars($statusOption) ?>
+
+                                            </option>
+
+                                        <?php endforeach; ?>
+
+                                    </select>
+
+                                    <button type="submit" class="btn btn-success">
+                                        <i class="bi bi-check-circle me-1"></i>
+                                        Update Status
+                                    </button>
+
+                                </form>
+
+                            <?php else: ?>
+
+                                <!-- CUSTOMER: UPDATE PICKUP TIME -->
+                                <?php if (in_array($order['status'], ['Pending', 'Preparing'], true)): ?>
+
+                                    <form action="actions/order_update.php"
+                                        method="POST"
+                                        class="d-flex flex-wrap align-items-center gap-2">
+
+                                        <input type="hidden"
+                                            name="order_id"
+                                            value="<?= (int) $order['order_id'] ?>">
+
+                                        <label class="fw-semibold">
+                                            Change Pickup Time:
+                                        </label>
+
+                                        <select name="pickup_time"
+                                                class="form-select"
+                                                style="max-width: 180px;"
+                                                required>
+
+                                            <?php foreach ($allowedTimes ?? [
+                                                '10:00', '10:30',
+                                                '11:00', '11:30',
+                                                '12:00', '12:30',
+                                                '13:00', '13:30',
+                                                '14:00', '14:30',
+                                                '15:00', '15:30',
+                                                '16:00', '16:30',
+                                                '17:00', '17:30',
+                                                '18:00'
+                                            ] as $time): ?>
+
+                                                <option value="<?= $time ?>"
+                                                    <?= substr($order['pickup_time'], 0, 5) === $time ? 'selected' : '' ?>>
+
+                                                    <?= date('g:i A', strtotime($time)) ?>
+
+                                                </option>
+
+                                            <?php endforeach; ?>
+
+                                        </select>
+
+                                        <button type="submit" class="btn btn-outline-success">
+                                            <i class="bi bi-clock me-1"></i>
+                                            Update Time
+                                        </button>
+
+                                    </form>
+
+                                <?php else: ?>
+
+                                    <p class="text-muted mb-0">
+                                        <i class="bi bi-info-circle me-1"></i>
+                                        Pickup time can no longer be changed.
+                                    </p>
+
+                                <?php endif; ?>
+
+                            <?php endif; ?>
+
+                        </div>
+                        
+
+                        <!-- DELETE ORDER -->
+                        <div class="mt-3">
+
+                            <?php if ($isAdmin || $order['status'] !== 'Completed'): ?>
+
+                                <form action="actions/order_delete.php"
+                                    method="POST"
+                                    onsubmit="return confirm('Are you sure you want to delete Order #<?= (int) $order['order_id'] ?>? This action cannot be undone.');">
+
+                                    <input type="hidden"
+                                        name="order_id"
+                                        value="<?= (int) $order['order_id'] ?>">
+
+                                    <button type="submit" class="btn btn-outline-danger">
+                                        <i class="bi bi-trash me-1"></i>
+                                        Delete Order
+                                    </button>
+
+                                </form>
+
+                            <?php else: ?>
+
+                                <p class="text-muted small mb-0">
+                                    <i class="bi bi-lock me-1"></i>
+                                    Completed orders cannot be deleted.
+                                </p>
+
+                            <?php endif; ?>
+
+                        </div>
+
 
                     </div>
 
