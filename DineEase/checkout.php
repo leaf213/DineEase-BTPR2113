@@ -1,87 +1,103 @@
+
+
 <?php
+
 session_start();
 
+require_once "config/db.php";
+
+// Require login
 if (!isset($_SESSION['user_id'])) {
     header('Location: login.php');
     exit;
 }
 
+// Set Malaysia timezone
+date_default_timezone_set('Asia/Kuala_Lumpur');
 
-// ========================================
-// TEMPORARY MENU DATA
-// These IDs must match the IDs used in menu.php
-// ========================================
-
-$menuItems = [
-
-    1 => [
-        'name' => 'Classic Beef Burger',
-        'price' => 18.90,
-        'image' => 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=700'
-    ],
-
-    2 => [
-        'name' => 'Crispy Chicken Burger',
-        'price' => 16.90,
-        'image' => 'https://images.unsplash.com/photo-1606755962773-d324e0a13086?w=700'
-    ],
-
-    3 => [
-        'name' => 'Italian Pepperoni Pizza',
-        'price' => 25.90,
-        'image' => 'https://images.unsplash.com/photo-1579751626657-72bc17010498?w=700'
-    ],
-
-    4 => [
-        'name' => 'Margherita Pizza',
-        'price' => 22.90,
-        'image' => 'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=700'
-    ],
-
-    5 => [
-        'name' => 'Fresh Garden Salad',
-        'price' => 15.90,
-        'image' => 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=700'
-    ],
-
-    6 => [
-        'name' => 'Grilled Chicken Salad',
-        'price' => 19.90,
-        'image' => 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=700'
-    ],
-
-    7 => [
-        'name' => 'Creamy Carbonara',
-        'price' => 21.90,
-        'image' => 'https://images.unsplash.com/photo-1612874742237-6526221588e3?w=700'
-    ],
-
-    8 => [
-        'name' => 'Tomato Seafood Pasta',
-        'price' => 24.90,
-        'image' => 'https://images.unsplash.com/photo-1473093295043-cdd812d0e601?w=700'
-    ]
-
-];
-
-
-// ========================================
-// CHECKOUT VARIABLES
-// ========================================
-
+// Initialize cart
 if (!isset($_SESSION['cart']) || !is_array($_SESSION['cart'])) {
     $_SESSION['cart'] = [];
 }
 
-$cartCount = array_sum($_SESSION['cart']);
+// Initialize variables
+$menuItems = [];
+$total = 0;
+$cartWarning = '';
 
-$isLoggedIn = isset($_SESSION['user_id']);
-
+$isLoggedIn = true;
 $fullName = $_SESSION['full_name'] ?? '';
 
-$total = 0;
-
 $minDate = date('Y-m-d', strtotime('+1 day'));
+
+// Retrieve available menu items
+try {
+
+    $sql = "SELECT
+                item_id,
+                name,
+                price,
+                image_path
+            FROM menu_items
+            WHERE is_available = 1";
+
+    $result = $conn->query($sql);
+
+    while ($row = $result->fetch_assoc()) {
+
+        $itemId = (int) $row['item_id'];
+
+        $menuItems[$itemId] = [
+            'name' => $row['name'],
+            'price' => (float) $row['price'],
+            'image' => $row['image_path'] ?? ''
+        ];
+    }
+
+} catch (mysqli_sql_exception $e) {
+
+    error_log($e->getMessage());
+
+    die("Unable to load checkout information. Please try again later.");
+}
+
+// Remove unavailable or invalid items from cart
+$removedCount = 0;
+
+foreach ($_SESSION['cart'] as $itemId => $quantity) {
+
+    $itemId = (int) $itemId;
+    $quantity = (int) $quantity;
+
+    if (!isset($menuItems[$itemId]) || $quantity < 1) {
+
+        unset($_SESSION['cart'][$itemId]);
+        $removedCount++;
+
+    } else {
+
+        $_SESSION['cart'][$itemId] = min(20, $quantity);
+    }
+}
+
+if ($removedCount > 0) {
+    $cartWarning = "Some items were removed because they are no longer available.";
+}
+
+// Calculate order total using current database prices
+foreach ($_SESSION['cart'] as $itemId => $quantity) {
+
+    $itemId = (int) $itemId;
+    $quantity = (int) $quantity;
+
+    if (isset($menuItems[$itemId]) && $quantity > 0) {
+
+        $total += $menuItems[$itemId]['price'] * $quantity;
+    }
+}
+
+// Update cart count
+$cartCount = array_sum($_SESSION['cart']);
 
 ?>
 
@@ -488,6 +504,11 @@ $minDate = date('Y-m-d', strtotime('+1 day'));
         <div class="container">
 
             <?php if (empty($_SESSION['cart'])): ?>
+                <?php if ($cartWarning): ?>
+                    <div class="alert alert-warning mb-4">
+                     <?= htmlspecialchars($cartWarning) ?>
+                     </div>
+                <?php endif; ?>
 
                 <div class="checkout-box text-center">
 
@@ -649,8 +670,6 @@ $minDate = date('Y-m-d', strtotime('+1 day'));
 
                                     $subtotal = $item['price'] * $quantity;
 
-                                    $total += $subtotal;
-
                                     ?>
 
 
@@ -679,22 +698,6 @@ $minDate = date('Y-m-d', strtotime('+1 day'));
                                         <strong>
                                             RM <?= number_format($subtotal, 2) ?>
                                         </strong>
-
-
-                                        <!-- HIDDEN ITEM ID -->
-
-                                        <input
-                                            type="hidden"
-                                            name="item_id[]"
-                                            value="<?= (int) $itemId ?>">
-
-
-                                        <!-- HIDDEN QUANTITY -->
-
-                                        <input
-                                            type="hidden"
-                                            name="quantity[]"
-                                            value="<?= $quantity ?>">
 
                                     </div>
 
