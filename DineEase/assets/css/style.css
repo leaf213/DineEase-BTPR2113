@@ -1,0 +1,1165 @@
+:root {
+    --primary: #4A6B3E;
+    --primary-dark: #344D2C;
+    --orange: #F38C2C;
+    --cream: #FDF8F2;
+    --dark: #2C3527;
+    --grey: #777777;
+    --white: #FFFFFF;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'DM Sans', sans-serif;
+    color: var(--dark);
+    background: var(--white);
+}
+
+h1, h2, h3, h4, h5 {
+    font-family: 'Playfair Display', serif;
+}
+
+a {
+    text-decoration: none;
+}
+
+
+/* NAVBAR */
+
+.navbar {
+    padding: 17px 0;
+}
+
+.brand-icon {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    width: 35px;
+    height: 35px;
+    background: var(--primary);
+    color: white;
+    border-radius: 10px;
+    margin-right: 7px;
+}
+
+.navbar-brand {
+    font-size: 23px;
+    font-weight: 700;
+    color: var(--primary);
+}
+
+.nav-link {
+    color: var(--dark);
+    font-weight: 600;
+    margin: 0 10px;
+}
+
+.nav-link:hover,
+.nav-link.active {
+    color: var(--primary);
+}
+
+.navbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.cart-link {
+    color: var(--dark);
+    font-weight: 600;
+}
+
+.cart-count {
+    background: var(--orange);
+    color: white;
+    padding: 3px 8px;
+    border-radius: 20px;
+    font-size: 12px;
+}
+
+.welcome-text {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+
+/* BUTTONS */
+
+.btn {
+    padding: 11px 22px;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: 0.3s;
+}
+
+.btn-green {
+    background: var(--primary);
+    color: white;
+    border: 1px solid var(--primary);
+}
+
+.btn-green:hover {
+    background: var(--primary-dark);
+    color: white;
+}
+
+.btn-orange {
+    background: var(--orange);
+    color: white;
+    border: 1px solid var(--orange);
+}
+
+.btn-orange:hover {
+    background: #DC751C;
+    color: white;
+}
+
+.btn-outline-green {
+    border: 1px solid var(--primary);
+    color: var(--primary);
+}
+
+.btn-outline-green:hover {
+    background: var(--primary);
+    color: white;
+}
+
+
+/* HERO */
+
+.hero-section {
+    background: var(--cream);
+    padding: 85px 0;
+    overflow: hidden;
+}
+
+.hero-label,
+.section-label {
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.hero-content h1 {
+    font-size: clamp(42px, 5vw, 65px);
+    line-height: 1.15;
+    margin: 22px 0;
+}
+
+.hero-content h1 span {
+    color: var(--primary);
+}
+
+.hero-content > p {
+    color: var(--grey);
+    font-size: 16px;
+    line-height: 1.8;
+    max-width: 500px;
+    margin-bottom: 30px;
+}
+
+.hero-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.hero-image-wrapper {
+    position: relative;
+    padding: 25px;
+}
+
+.hero-image {
+    height: 430px;
+    border-radius: 25px;
+    overflow: hidden;
+    transform: rotate(2deg);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.12);
+}
+
+.hero-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.floating-card {
+    position: absolute;
+    bottom: 5px;
+    left: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: white;
+    padding: 17px 22px;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+}
+
+.floating-card > span {
+    font-size: 27px;
+}
+
+.floating-card strong,
+.floating-card small {
+    display: block;
+}
+
+.floating-card small {
+    color: var(--grey);
+    font-size: 12px;
+}
+
+.hero-features {
+    display: flex;
+    gap: 35px;
+    margin-top: 45px;
+}
+
+.hero-features strong,
+.hero-features small {
+    display: block;
+}
+
+.hero-features strong {
+    color: var(--primary);
+    font-size: 17px;
+}
+
+.hero-features small {
+    color: var(--grey);
+    font-size: 12px;
+}
+
+
+/* SECTION HEADING */
+
+.features-section,
+.popular-section {
+    padding: 85px 0;
+}
+
+.section-heading {
+    margin-bottom: 45px;
+}
+
+.section-heading h2 {
+    font-size: 38px;
+    margin: 13px 0;
+}
+
+.section-heading p {
+    color: var(--grey);
+}
+
+
+/* FEATURES */
+
+.feature-card {
+    height: 100%;
+    padding: 35px 28px;
+    text-align: center;
+    border: 1px solid #EEEEEE;
+    border-radius: 15px;
+    transition: 0.3s;
+}
+
+.feature-card:hover {
+    transform: translateY(-7px);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.07);
+}
+
+.feature-icon {
+    font-size: 40px;
+    margin-bottom: 20px;
+}
+
+.feature-card h4 {
+    margin-bottom: 13px;
+}
+
+.feature-card p {
+    color: var(--grey);
+    line-height: 1.7;
+    margin-bottom: 0;
+}
+
+
+/* POPULAR DISHES */
+
+.popular-section {
+    background: var(--cream);
+}
+
+.food-card {
+    height: 100%;
+    background: white;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+    transition: 0.3s;
+}
+
+.food-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.1);
+}
+
+.food-card > img {
+    width: 100%;
+    height: 190px;
+    object-fit: cover;
+}
+
+.food-card-body {
+    padding: 20px;
+}
+
+.food-category {
+    color: var(--primary);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.food-card h5 {
+    margin: 10px 0;
+}
+
+.food-card p {
+    color: var(--grey);
+    font-size: 13px;
+}
+
+.food-card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 18px;
+}
+
+.food-card-footer span {
+    color: var(--primary);
+    font-weight: 700;
+}
+
+.food-card-footer a {
+    color: var(--orange);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+
+/* RESERVATION */
+
+.reservation-section {
+    padding: 75px 0;
+}
+
+.reservation-box {
+    background: var(--primary);
+    color: white;
+    padding: 50px;
+    border-radius: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 25px;
+}
+
+.reservation-box .section-label {
+    color: #DCE9D5;
+}
+
+.reservation-box h2 {
+    font-size: 32px;
+    margin: 15px 0;
+}
+
+.reservation-box p {
+    color: #E5EBDD;
+    margin-bottom: 0;
+}
+
+.reservation-box .btn {
+    flex-shrink: 0;
+}
+
+
+/* FOOTER */
+
+.footer {
+    background: #263322;
+    color: white;
+    padding: 55px 0 20px;
+}
+
+.footer-brand {
+    display: inline-block;
+    color: white;
+    font-family: 'Playfair Display', serif;
+    font-size: 27px;
+    font-weight: 700;
+    margin-bottom: 15px;
+}
+
+.footer p {
+    color: #C5CEBF;
+    max-width: 350px;
+    line-height: 1.7;
+}
+
+.footer h6 {
+    margin-bottom: 18px;
+}
+
+.footer a:not(.footer-brand) {
+    display: block;
+    color: #C5CEBF;
+    margin-bottom: 12px;
+}
+
+.footer a:hover {
+    color: var(--orange);
+}
+
+.footer hr {
+    border-color: #64705F;
+    margin-top: 35px;
+}
+
+.footer-bottom {
+    text-align: center;
+    color: #C5CEBF;
+    font-size: 13px;
+}
+
+
+/* RESPONSIVE */
+
+@media (max-width: 991px) {
+
+    .navbar-actions {
+        margin-top: 15px;
+        flex-wrap: wrap;
+    }
+
+    .hero-section {
+        padding: 60px 0;
+    }
+
+    .hero-image-wrapper {
+        margin-top: 35px;
+    }
+
+}
+
+@media (max-width: 576px) {
+
+    .hero-content h1 {
+        font-size: 42px;
+    }
+
+    .hero-features {
+        gap: 18px;
+    }
+
+    .hero-features small {
+        font-size: 10px;
+    }
+
+    .hero-image {
+        height: 280px;
+    }
+
+    .section-heading h2 {
+        font-size: 30px;
+    }
+
+    .reservation-box {
+        padding: 30px 22px;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .reservation-box h2 {
+        font-size: 27px;
+    }
+
+}
+/* ========================================
+   DINEEASE BRAND LOGO
+======================================== */
+
+.de-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+}
+
+.de-brand-icon {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    border-radius: 12px;
+    background-color: #4A6B3E;
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+}
+
+.de-brand-text {
+    display: flex;
+    flex-direction: column;
+}
+
+.de-brand-title {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 800;
+    font-size: 1.25rem;
+    line-height: 1.1;
+    color: #4A6B3E;
+    letter-spacing: -0.02em;
+}
+
+.de-brand-sub {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.72rem;
+    color: #64715E;
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+.de-brand:hover {
+    text-decoration: none;
+}
+
+.de-brand:hover .de-brand-title {
+    color: #39552F;
+}
+
+@media (max-width: 576px) {
+    .de-brand-icon {
+        width: 36px;
+        height: 36px;
+        min-width: 36px;
+        font-size: 1.1rem;
+    }
+
+    .de-brand-title {
+        font-size: 1.15rem;
+    }
+
+    .de-brand-sub {
+        font-size: 0.65rem;
+    }
+}
+
+/* ========================================
+   DINEEASE THEME VARIABLES
+======================================== */
+
+:root {
+    --primary: #4A6B3E;
+    --primary-dark: #344D2C;
+    --orange: #F38C2C;
+    --cream: #FDF8F2;
+    --dark: #2C3527;
+    --grey: #777777;
+    --white: #FFFFFF;
+}
+
+
+/* ========================================
+   GLOBAL STYLES
+======================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'DM Sans', sans-serif;
+    color: var(--dark);
+    background: var(--white);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5 {
+    font-family: 'Playfair Display', serif;
+}
+
+a {
+    text-decoration: none;
+}
+
+
+/* ========================================
+   NAVBAR
+======================================== */
+
+.navbar {
+    padding: 17px 0;
+}
+
+.brand-icon {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    width: 35px;
+    height: 35px;
+    background: var(--primary);
+    color: white;
+    border-radius: 10px;
+    margin-right: 7px;
+}
+
+.navbar-brand {
+    font-size: 23px;
+    font-weight: 700;
+    color: var(--primary);
+}
+
+.nav-link {
+    color: var(--dark);
+    font-weight: 600;
+    margin: 0 10px;
+}
+
+.nav-link:hover,
+.nav-link.active {
+    color: var(--primary);
+}
+
+.navbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.cart-link {
+    color: var(--dark);
+    font-weight: 600;
+}
+
+.cart-count {
+    background: var(--orange);
+    color: white;
+    padding: 3px 8px;
+    border-radius: 20px;
+    font-size: 12px;
+}
+
+.welcome-text {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+
+/* ========================================
+   BUTTONS
+======================================== */
+
+.btn {
+    padding: 11px 22px;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: 0.3s;
+}
+
+.btn-green {
+    background: var(--primary);
+    color: white;
+    border: 1px solid var(--primary);
+}
+
+.btn-green:hover {
+    background: var(--primary-dark);
+    color: white;
+}
+
+.btn-orange {
+    background: var(--orange);
+    color: white;
+    border: 1px solid var(--orange);
+}
+
+.btn-orange:hover {
+    background: #DC751C;
+    color: white;
+}
+
+.btn-outline-green {
+    border: 1px solid var(--primary);
+    color: var(--primary);
+}
+
+.btn-outline-green:hover {
+    background: var(--primary);
+    color: white;
+}
+
+
+/* ========================================
+   HERO SECTION
+======================================== */
+
+.hero-section {
+    background: var(--cream);
+    padding: 85px 0;
+    overflow: hidden;
+}
+
+.hero-label,
+.section-label {
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.hero-content h1 {
+    font-size: clamp(42px, 5vw, 65px);
+    line-height: 1.15;
+    margin: 22px 0;
+}
+
+.hero-content h1 span {
+    color: var(--primary);
+}
+
+.hero-content > p {
+    color: var(--grey);
+    font-size: 16px;
+    line-height: 1.8;
+    max-width: 500px;
+    margin-bottom: 30px;
+}
+
+.hero-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.hero-image-wrapper {
+    position: relative;
+    padding: 25px;
+}
+
+.hero-image {
+    height: 430px;
+    border-radius: 25px;
+    overflow: hidden;
+    transform: rotate(2deg);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.12);
+}
+
+.hero-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.floating-card {
+    position: absolute;
+    bottom: 5px;
+    left: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: white;
+    padding: 17px 22px;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+}
+
+.floating-card > span {
+    font-size: 27px;
+}
+
+.floating-card strong,
+.floating-card small {
+    display: block;
+}
+
+.floating-card small {
+    color: var(--grey);
+    font-size: 12px;
+}
+
+.hero-features {
+    display: flex;
+    gap: 35px;
+    margin-top: 45px;
+}
+
+.hero-features strong,
+.hero-features small {
+    display: block;
+}
+
+.hero-features strong {
+    color: var(--primary);
+    font-size: 17px;
+}
+
+.hero-features small {
+    color: var(--grey);
+    font-size: 12px;
+}
+
+
+/* ========================================
+   SECTION HEADING
+======================================== */
+
+.features-section,
+.popular-section {
+    padding: 85px 0;
+}
+
+.section-heading {
+    margin-bottom: 45px;
+}
+
+.section-heading h2 {
+    font-size: 38px;
+    margin: 13px 0;
+}
+
+.section-heading p {
+    color: var(--grey);
+}
+
+
+/* ========================================
+   FEATURES
+======================================== */
+
+.feature-card {
+    height: 100%;
+    padding: 35px 28px;
+    text-align: center;
+    border: 1px solid #EEEEEE;
+    border-radius: 15px;
+    transition: 0.3s;
+}
+
+.feature-card:hover {
+    transform: translateY(-7px);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.07);
+}
+
+.feature-icon {
+    font-size: 40px;
+    margin-bottom: 20px;
+}
+
+.feature-card h4 {
+    margin-bottom: 13px;
+}
+
+.feature-card p {
+    color: var(--grey);
+    line-height: 1.7;
+    margin-bottom: 0;
+}
+
+
+/* ========================================
+   POPULAR DISHES
+======================================== */
+
+.popular-section {
+    background: var(--cream);
+}
+
+.food-card {
+    height: 100%;
+    background: white;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+    transition: 0.3s;
+}
+
+.food-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.1);
+}
+
+.food-card > img {
+    width: 100%;
+    height: 190px;
+    object-fit: cover;
+}
+
+.food-card-body {
+    padding: 20px;
+}
+
+.food-category {
+    color: var(--primary);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.food-card h5 {
+    margin: 10px 0;
+}
+
+.food-card p {
+    color: var(--grey);
+    font-size: 13px;
+}
+
+.food-card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 18px;
+}
+
+.food-card-footer span {
+    color: var(--primary);
+    font-weight: 700;
+}
+
+.food-card-footer a {
+    color: var(--orange);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+
+/* ========================================
+   RESERVATION SECTION
+======================================== */
+
+.reservation-section {
+    padding: 75px 0;
+}
+
+.reservation-box {
+    background: var(--primary);
+    color: white;
+    padding: 50px;
+    border-radius: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 25px;
+}
+
+.reservation-box .section-label {
+    color: #DCE9D5;
+}
+
+.reservation-box h2 {
+    font-size: 32px;
+    margin: 15px 0;
+}
+
+.reservation-box p {
+    color: #E5EBDD;
+    margin-bottom: 0;
+}
+
+.reservation-box .btn {
+    flex-shrink: 0;
+}
+
+
+/* ========================================
+   FOOTER
+======================================== */
+
+.footer {
+    background: #263322;
+    color: white;
+    padding: 55px 0 20px;
+}
+
+.footer-brand {
+    display: inline-block;
+    color: white;
+    font-family: 'Playfair Display', serif;
+    font-size: 27px;
+    font-weight: 700;
+    margin-bottom: 15px;
+}
+
+.footer p {
+    color: #C5CEBF;
+    max-width: 350px;
+    line-height: 1.7;
+}
+
+.footer h6 {
+    margin-bottom: 18px;
+}
+
+.footer a:not(.footer-brand) {
+    display: block;
+    color: #C5CEBF;
+    margin-bottom: 12px;
+}
+
+.footer a:hover {
+    color: var(--orange);
+}
+
+.footer hr {
+    border-color: #64705F;
+    margin-top: 35px;
+}
+
+.footer-bottom {
+    text-align: center;
+    color: #C5CEBF;
+    font-size: 13px;
+}
+
+
+/* ========================================
+   DINEEASE BRAND LOGO
+======================================== */
+
+.de-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+}
+
+.de-brand-icon {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    border-radius: 12px;
+    background-color: #4A6B3E;
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+}
+
+.de-brand-text {
+    display: flex;
+    flex-direction: column;
+}
+
+.de-brand-title {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 800;
+    font-size: 1.25rem;
+    line-height: 1.1;
+    color: #4A6B3E;
+    letter-spacing: -0.02em;
+}
+
+.de-brand-sub {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.72rem;
+    color: #64715E;
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+.de-brand:hover {
+    text-decoration: none;
+}
+
+.de-brand:hover .de-brand-title {
+    color: #39552F;
+}
+
+
+/* ========================================
+   RESPONSIVE DESIGN
+======================================== */
+
+@media (max-width: 991px) {
+
+    .navbar-actions {
+        margin-top: 15px;
+        flex-wrap: wrap;
+    }
+
+    .hero-section {
+        padding: 60px 0;
+    }
+
+    .hero-image-wrapper {
+        margin-top: 35px;
+    }
+
+}
+
+
+@media (max-width: 576px) {
+
+    .hero-content h1 {
+        font-size: 42px;
+    }
+
+    .hero-features {
+        gap: 18px;
+    }
+
+    .hero-features small {
+        font-size: 10px;
+    }
+
+    .hero-image {
+        height: 280px;
+    }
+
+    .section-heading h2 {
+        font-size: 30px;
+    }
+
+    .reservation-box {
+        padding: 30px 22px;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .reservation-box h2 {
+        font-size: 27px;
+    }
+
+    .de-brand-icon {
+        width: 36px;
+        height: 36px;
+        min-width: 36px;
+        font-size: 1.1rem;
+    }
+
+    .de-brand-title {
+        font-size: 1.15rem;
+    }
+
+    .de-brand-sub {
+        font-size: 0.65rem;
+    }
+
+}
