@@ -1,11 +1,19 @@
+
 <?php
 
 session_start();
 
+require_once "config/db.php";
 
 // ========================================
 // REQUIRE LOGIN
 // ========================================
+
+if (!isset($_SESSION['user_id'])) {
+
+    header('Location: login.php');
+    exit;
+}
 
 
 // ========================================
@@ -17,7 +25,6 @@ $userRole = strtolower($_SESSION['role'] ?? '');
 if ($userRole !== 'admin') {
 
     header('Location: index.php');
-
     exit;
 }
 
@@ -34,12 +41,60 @@ $successMessage = $_SESSION['success_msg'] ?? '';
 unset($_SESSION['error_msg'], $_SESSION['success_msg']);
 
 
-// Database statistics will be connected later.
+// ========================================
+// DATABASE STATISTICS
+// ========================================
 
-$totalOrders = '—';
-$pendingOrders = '—';
-$totalCustomers = '—';
-$totalMenuItems = '—';
+$totalOrders = 0;
+$pendingOrders = 0;
+$totalCustomers = 0;
+$totalMenuItems = 0;
+
+try {
+
+    // Total number of orders
+    $orderSql = "SELECT COUNT(*) AS total
+                 FROM orders";
+
+    $orderResult = $conn->query($orderSql);
+
+    $totalOrders = (int) $orderResult->fetch_assoc()['total'];
+
+
+    // Number of pending orders
+    $pendingSql = "SELECT COUNT(*) AS total
+                   FROM orders
+                   WHERE status = 'Pending'";
+
+    $pendingResult = $conn->query($pendingSql);
+
+    $pendingOrders = (int) $pendingResult->fetch_assoc()['total'];
+
+
+    // Total number of customers
+    $customerSql = "SELECT COUNT(*) AS total
+                    FROM users
+                    WHERE role = 'customer'";
+
+    $customerResult = $conn->query($customerSql);
+
+    $totalCustomers = (int) $customerResult->fetch_assoc()['total'];
+
+
+    // Total number of menu items
+    $menuSql = "SELECT COUNT(*) AS total
+                FROM menu_items";
+
+    $menuResult = $conn->query($menuSql);
+
+    $totalMenuItems = (int) $menuResult->fetch_assoc()['total'];
+
+} catch (mysqli_sql_exception $e) {
+
+    error_log("Dashboard Statistics Error: " . $e->getMessage());
+
+    $errorMessage = "Unable to load dashboard statistics. Please try again later.";
+}
 
 ?>
 
@@ -678,12 +733,12 @@ $totalMenuItems = '—';
 
             <div class="integration-notice">
 
-                <i
+                 <i
                     class="fa-solid fa-circle-info me-2"
                     style="color:#F38C2C;">
                 </i>
 
-                Dashboard statistics will be displayed after database integration.
+                Dashboard statistics are updated automatically based on the latest database records.
 
             </div>
 

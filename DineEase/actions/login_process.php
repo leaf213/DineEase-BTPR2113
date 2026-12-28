@@ -28,7 +28,7 @@ if (empty($email) || empty($password)) {
 try {
 
     // Find user by email
-    $sql = "SELECT user_id, name, email, password, role
+    $sql = "SELECT user_id, full_name, email, password_hash, role
             FROM users
             WHERE email = ?
             LIMIT 1";
@@ -79,7 +79,7 @@ try {
     unset($_SESSION["old_email"]);
 
     // Redirect according to user role
-    if (strtolower($role) === "admin") {
+    if ($role === "admin") {
         header("Location: ../dashboard.php");
     } else {
         header("Location: ../index.php");

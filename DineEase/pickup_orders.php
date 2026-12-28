@@ -22,6 +22,7 @@ if (isset($_SESSION['cart']) && is_array($_SESSION['cart'])) {
 
 $isLoggedIn = true;
 $fullName = $_SESSION['full_name'] ?? '';
+$isAdmin = strtolower(trim($_SESSION['role'] ?? '')) === 'admin';
 
 
 // Flash messages
@@ -38,21 +39,32 @@ $userId = (int) $_SESSION['user_id'];
 
 try {
 
-    // Retrieve orders belonging to the logged-in customer
+    // Admins can view every order; customers can only view their own.
     $orderSql = "SELECT
-                    order_id,
-                    order_date,
-                    total_amount,
-                    order_status,
-                    collection_time,
-                    order_notes
+                    orders.order_id,
+                    orders.user_id,
+                    orders.created_at,
+                    orders.pickup_date,
+                    orders.pickup_time,
+                    orders.total_amount,
+                    orders.status,
+                    orders.special_notes,
+                    users.full_name AS customer_name,
+                    users.email AS customer_email
                  FROM orders
-                 WHERE user_id = ?
-                 ORDER BY order_date DESC";
+                 INNER JOIN users ON users.user_id = orders.user_id";
+
+    if (!$isAdmin) {
+        $orderSql .= " WHERE orders.user_id = ?";
+    }
+
+    $orderSql .= " ORDER BY orders.created_at DESC";
 
     $orderStmt = $conn->prepare($orderSql);
 
-    $orderStmt->bind_param("i", $userId);
+    if (!$isAdmin) {
+        $orderStmt->bind_param("i", $userId);
+    }
 
     $orderStmt->execute();
 
@@ -66,14 +78,13 @@ try {
 
         // Retrieve items belonging to this order
         $itemSql = "SELECT
-                        menu_items.item_name,
+                        menu_items.name,
                         order_items.quantity,
                         order_items.unit_price,
                         order_items.subtotal
                     FROM order_items
                     INNER JOIN menu_items
-                        ON order_items.menu_item_id =
-                           menu_items.menu_item_id
+                        ON order_items.item_id = menu_items.item_id
                     WHERE order_items.order_id = ?";
 
         $itemStmt = $conn->prepare($itemSql);
@@ -98,13 +109,12 @@ try {
 
 } catch (mysqli_sql_exception $e) {
 
-    error_log("My Orders Error: " . $e->getMessage());
+    error_log("Orders Page Error: " . $e->getMessage());
 
-    $errorMessage = "Unable to load your orders. Please try again later.";
+    $errorMessage = "Unable to load orders. Please try again later.";
 }
 
 ?>
-
 
 <!DOCTYPE html>
 <html lang="en">
@@ -114,7 +124,7 @@ try {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>My Orders | DineEase</title>
+    <title><?= $isAdmin ? 'Customer Orders' : 'My Orders' ?> | DineEase</title>
 
     <!-- Bootstrap 5 -->
     <link
@@ -320,7 +330,7 @@ try {
 
 
         /* ========================================
-           ORDER STATUS
+            ORDER STATUS
         ======================================== */
 
         .status-badge {
@@ -336,11 +346,6 @@ try {
             color: #856404;
         }
 
-        .status-confirmed {
-            background: #D1ECF1;
-            color: #0C5460;
-        }
-
         .status-preparing {
             background: #E2D9F3;
             color: #563D7C;
@@ -351,7 +356,7 @@ try {
             color: #155724;
         }
 
-        .status-collected {
+        .status-completed {
             background: #E2E3E5;
             color: #383D41;
         }
@@ -516,7 +521,7 @@ try {
                             class="nav-link active fw-bold"
                             href="pickup_orders.php"
                         >
-                            My Orders
+                            <?= $isAdmin ? 'Customer Orders' : 'My Orders' ?>
                         </a>
 
                     </li>
@@ -606,11 +611,13 @@ try {
     <div class="container">
 
         <h1>
-            My Orders
+            <?= $isAdmin ? 'Customer Orders' : 'My Orders' ?>
         </h1>
 
         <p class="mt-2">
-            Track your food orders and collection status.
+            <?= $isAdmin
+                ? 'View customer orders and their collection status.'
+                : 'Track your food orders and collection status.' ?>
         </p>
 
     </div>
@@ -637,7 +644,7 @@ try {
                     style="color: #4A6B3E;"
                 ></i>
 
-                Order History
+                <?= $isAdmin ? 'All Customer Orders' : 'Order History' ?>
 
             </h5>
 
@@ -674,21 +681,24 @@ try {
                     <i class="bi bi-bag"></i>
 
                     <h4>
-                        No Orders Yet
+                        <?= $isAdmin ? 'No Customer Orders Yet' : 'No Orders Yet' ?>
                     </h4>
 
                     <p>
-                        You haven't placed any food orders yet.
-                        Explore our menu and place your first order!
+                        <?= $isAdmin
+                            ? 'Customer orders will appear here when they are placed.'
+                            : "You haven't placed any food orders yet. Explore our menu and place your first order!" ?>
                     </p>
 
-                    <a href="menu.php" class="browse-btn">
+                    <?php if (!$isAdmin): ?>
+                        <a href="menu.php" class="browse-btn">
 
-                        Browse Menu
+                            Browse Menu
 
-                        <i class="bi bi-arrow-right ms-2"></i>
+                            <i class="bi bi-arrow-right ms-2"></i>
 
-                    </a>
+                        </a>
+                    <?php endif; ?>
 
                 </div>
 
@@ -711,11 +721,19 @@ try {
 
                                 </div>
 
+                                <?php if ($isAdmin): ?>
+                                    <div class="order-info mt-2">
+                                        Customer:
+                                        <?= htmlspecialchars($order['customer_name']) ?>
+                                        (<?= htmlspecialchars($order['customer_email']) ?>)
+                                    </div>
+                                <?php endif; ?>
+
                                 <div class="order-info mt-2">
 
                                     Order Date:
 
-                                    <?= htmlspecialchars($order['order_date']) ?>
+                                    <?= htmlspecialchars($order['created_at']) ?>
 
                                 </div>
 
@@ -723,7 +741,9 @@ try {
 
                                     Collection Time:
 
-                                    <?= htmlspecialchars($order['collection_time']) ?>
+                                    <?= htmlspecialchars($order['pickup_date']) ?>
+                                        at
+                                    <?= htmlspecialchars(substr($order['pickup_time'], 0, 5)) ?>
 
                                 </div>
 
@@ -733,19 +753,17 @@ try {
                             <!-- ORDER STATUS -->
                             <?php
 
-                            $status = strtolower($order['order_status']);
+                            $status = strtolower($order['status']);
 
                             $statusClass = match ($status) {
 
                                 'pending' => 'status-pending',
 
-                                'confirmed' => 'status-confirmed',
-
                                 'preparing' => 'status-preparing',
 
-                                'ready for collection' => 'status-ready',
+                                'ready' => 'status-ready',
 
-                                'collected' => 'status-collected',
+                                'completed' => 'status-completed',
 
                                 'cancelled' => 'status-cancelled',
 
@@ -757,7 +775,7 @@ try {
 
                             <span class="status-badge <?= $statusClass ?>">
 
-                                <?= htmlspecialchars($order['order_status']) ?>
+                                <?= htmlspecialchars($order['status']) ?>
 
                             </span>
 
@@ -773,7 +791,7 @@ try {
 
                                     <span>
 
-                                        <?= htmlspecialchars($item['item_name']) ?>
+                                        <?= htmlspecialchars($item['name']) ?>
 
                                         × <?= (int) $item['quantity'] ?>
 
@@ -867,7 +885,7 @@ try {
                 <?php if ($isLoggedIn): ?>
 
                     <a href="pickup_orders.php">
-                        My Orders
+                        <?= $isAdmin ? 'Customer Orders' : 'My Orders' ?>
                     </a>
 
                 <?php endif; ?>

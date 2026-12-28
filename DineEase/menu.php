@@ -1,4 +1,5 @@
 
+
 <?php
 
 session_start();
@@ -13,48 +14,47 @@ if (!isset($_SESSION['cart']) || !is_array($_SESSION['cart'])) {
 // Initialize menu data
 $menuItems = [];
 $categories = ['All'];
+$databaseError = "";
 
 // Retrieve categories and menu items
 try {
 
-    // Get all categories
-    $categorySql = "SELECT category_name
-                    FROM categories
-                    ORDER BY category_name";
+    // Get distinct categories directly from menu_items
+    $categorySql = "SELECT DISTINCT category
+                    FROM menu_items
+                    ORDER BY category";
 
     $categoryResult = $conn->query($categorySql);
 
     while ($row = $categoryResult->fetch_assoc()) {
-        $categories[] = $row['category_name'];
+        $categories[] = $row['category'];
     }
 
-    // Get available menu items with category names
+    // Get available menu items
     $menuSql = "SELECT
-                    mi.menu_item_id,
-                    mi.item_name,
-                    mi.description,
-                    mi.price,
-                    mi.image,
-                    c.category_name
-                FROM menu_items mi
-                INNER JOIN categories c
-                    ON mi.category_id = c.category_id
-                WHERE mi.availability = 1
-                ORDER BY c.category_name, mi.item_name";
+                    item_id,
+                    name,
+                    description,
+                    price,
+                    image_path,
+                    category
+                FROM menu_items
+                WHERE is_available = 1
+                ORDER BY category, name";
 
     $menuResult = $conn->query($menuSql);
 
     while ($row = $menuResult->fetch_assoc()) {
 
-        $itemId = (int) $row['menu_item_id'];
+        $itemId = (int) $row['item_id'];
 
         // Store database data in an associative array
         $menuItems[$itemId] = [
-            'name' => $row['item_name'],
+            'name' => $row['name'],
             'description' => $row['description'] ?? '',
             'price' => (float) $row['price'],
-            'category' => $row['category_name'],
-            'image' => $row['image'] ?? ''
+            'category' => $row['category'],
+            'image' => $row['image_path'] ?? ''
         ];
     }
 
@@ -62,22 +62,33 @@ try {
 
     error_log($e->getMessage());
 
-    $databaseError = "Unable to load menu items. Please try again later.";
+    $databaseError =
+        "Unable to load menu items. Please try again later.";
 }
 
 // Add item to cart
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_to_cart'])) {
+if (
+    $_SERVER['REQUEST_METHOD'] === 'POST' &&
+    isset($_POST['add_to_cart'])
+) {
 
     $itemId = (int) ($_POST['item_id'] ?? 0);
     $quantity = (int) ($_POST['quantity'] ?? 1);
 
-    if (isset($menuItems[$itemId]) && $quantity >= 1 && $quantity <= 20) {
+    if (
+        isset($menuItems[$itemId]) &&
+        $quantity >= 1 &&
+        $quantity <= 20
+    ) {
 
-        $currentQuantity = (int) ($_SESSION['cart'][$itemId] ?? 0);
+        $currentQuantity =
+            (int) ($_SESSION['cart'][$itemId] ?? 0);
 
-        $_SESSION['cart'][$itemId] = min(20, $currentQuantity + $quantity);
+        $_SESSION['cart'][$itemId] =
+            min(20, $currentQuantity + $quantity);
 
-        $_SESSION['success_msg'] = 'Item successfully added to your cart!';
+        $_SESSION['success_msg'] =
+            'Item successfully added to your cart!';
     }
 
     header('Location: menu.php');
@@ -96,7 +107,6 @@ $successMessage = $_SESSION['success_msg'] ?? '';
 unset($_SESSION['success_msg']);
 
 ?>
-
 
 <!DOCTYPE html>
 <html lang="en">

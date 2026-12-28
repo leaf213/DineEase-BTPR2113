@@ -1,4 +1,5 @@
 
+
 <?php
 
 session_start();
@@ -31,30 +32,28 @@ try {
 
     // Retrieve available menu items from database
     $sql = "SELECT
-                mi.menu_item_id,
-                mi.item_name,
-                mi.description,
-                mi.price,
-                mi.image,
-                c.category_name
-            FROM menu_items mi
-            INNER JOIN categories c
-                ON mi.category_id = c.category_id
-            WHERE mi.availability = 1
-            ORDER BY mi.item_name";
+                item_id,
+                name,
+                description,
+                price,
+                image_path,
+                category
+            FROM menu_items
+            WHERE is_available = 1
+            ORDER BY name";
 
     $result = $conn->query($sql);
 
     while ($row = $result->fetch_assoc()) {
 
-        $itemId = (int) $row['menu_item_id'];
+        $itemId = (int) $row['item_id'];
 
         $menuItems[$itemId] = [
-            'name' => $row['item_name'],
+            'name' => $row['name'],
             'description' => $row['description'] ?? '',
             'price' => (float) $row['price'],
-            'category' => $row['category_name'],
-            'image' => $row['image'] ?? ''
+            'category' => $row['category'],
+            'image' => $row['image_path'] ?? ''
         ];
     }
 

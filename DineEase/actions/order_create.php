@@ -31,7 +31,6 @@ $pickupDate = trim($_POST['pickup_date'] ?? '');
 $pickupTime = trim($_POST['pickup_time'] ?? '');
 $notes = trim($_POST['notes'] ?? '');
 
-
 // Validate collection date
 $dateObject = DateTime::createFromFormat('!Y-m-d', $pickupDate);
 
@@ -71,9 +70,6 @@ if (strlen($notes) > 500) {
     exit;
 }
 
-// Combine collection date and time
-$collectionDateTime = $pickupDate . ' ' . $pickupTime . ':00';
-
 try {
 
     // Begin database transaction
@@ -83,10 +79,10 @@ try {
     $orderItems = [];
 
     // Retrieve current prices and availability
-    $menuSql = "SELECT menu_item_id, price
+    $menuSql = "SELECT item_id, price
                 FROM menu_items
-                WHERE menu_item_id = ?
-                AND availability = 1";
+                WHERE item_id = ?
+                AND is_available = 1";
 
     $menuStmt = $conn->prepare($menuSql);
 
@@ -118,7 +114,7 @@ try {
         $totalAmount += $subtotal;
 
         $orderItems[] = [
-            'menu_item_id' => $itemId,
+            'item_id' => $itemId,
             'quantity' => $quantity,
             'unit_price' => $unitPrice,
             'subtotal' => $subtotal
@@ -135,19 +131,20 @@ try {
 
     // Insert order into orders table
     $orderSql = "INSERT INTO orders
-                (user_id, total_amount, order_status,
-                 collection_time, order_notes)
-                VALUES (?, ?, 'Pending', ?, ?)";
+                (user_id, pickup_date, pickup_time,
+                 total_amount, status, special_notes)
+                VALUES (?, ?, ?, ?, 'Pending', ?)";
 
     $orderStmt = $conn->prepare($orderSql);
 
     $userId = (int) $_SESSION['user_id'];
 
     $orderStmt->bind_param(
-        "idss",
+        "issds",
         $userId,
+        $pickupDate,
+        $pickupTime,
         $totalAmount,
-        $collectionDateTime,
         $notes
     );
 
@@ -160,7 +157,7 @@ try {
 
     // Insert individual items into order_items table
     $itemSql = "INSERT INTO order_items
-                (order_id, menu_item_id, quantity,
+                (order_id, item_id, quantity,
                  unit_price, subtotal)
                 VALUES (?, ?, ?, ?, ?)";
 
@@ -171,7 +168,7 @@ try {
         $itemStmt->bind_param(
             "iiidd",
             $orderId,
-            $item['menu_item_id'],
+            $item['item_id'],
             $item['quantity'],
             $item['unit_price'],
             $item['subtotal']

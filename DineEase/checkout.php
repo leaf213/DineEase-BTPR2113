@@ -1,4 +1,5 @@
 
+
 <?php
 
 session_start();
@@ -22,8 +23,7 @@ if (!isset($_SESSION['cart']) || !is_array($_SESSION['cart'])) {
 // Initialize variables
 $menuItems = [];
 $total = 0;
-
-$cartCount = array_sum($_SESSION['cart']);
+$cartWarning = '';
 
 $isLoggedIn = true;
 $fullName = $_SESSION['full_name'] ?? '';
@@ -34,23 +34,23 @@ $minDate = date('Y-m-d', strtotime('+1 day'));
 try {
 
     $sql = "SELECT
-                menu_item_id,
-                item_name,
+                item_id,
+                name,
                 price,
-                image
+                image_path
             FROM menu_items
-            WHERE availability = 1";
+            WHERE is_available = 1";
 
     $result = $conn->query($sql);
 
     while ($row = $result->fetch_assoc()) {
 
-        $itemId = (int) $row['menu_item_id'];
+        $itemId = (int) $row['item_id'];
 
         $menuItems[$itemId] = [
-            'name' => $row['item_name'],
+            'name' => $row['name'],
             'price' => (float) $row['price'],
-            'image' => $row['image'] ?? ''
+            'image' => $row['image_path'] ?? ''
         ];
     }
 
@@ -61,17 +61,30 @@ try {
     die("Unable to load checkout information. Please try again later.");
 }
 
-// Remove unavailable items from cart
+// Remove unavailable or invalid items from cart
+$removedCount = 0;
+
 foreach ($_SESSION['cart'] as $itemId => $quantity) {
 
     $itemId = (int) $itemId;
+    $quantity = (int) $quantity;
 
-    if (!isset($menuItems[$itemId])) {
+    if (!isset($menuItems[$itemId]) || $quantity < 1) {
+
         unset($_SESSION['cart'][$itemId]);
+        $removedCount++;
+
+    } else {
+
+        $_SESSION['cart'][$itemId] = min(20, $quantity);
     }
 }
 
-// Calculate order total using database prices
+if ($removedCount > 0) {
+    $cartWarning = "Some items were removed because they are no longer available.";
+}
+
+// Calculate order total using current database prices
 foreach ($_SESSION['cart'] as $itemId => $quantity) {
 
     $itemId = (int) $itemId;
@@ -491,6 +504,11 @@ $cartCount = array_sum($_SESSION['cart']);
         <div class="container">
 
             <?php if (empty($_SESSION['cart'])): ?>
+                <?php if ($cartWarning): ?>
+                    <div class="alert alert-warning mb-4">
+                     <?= htmlspecialchars($cartWarning) ?>
+                     </div>
+                <?php endif; ?>
 
                 <div class="checkout-box text-center">
 
