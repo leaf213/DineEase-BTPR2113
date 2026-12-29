@@ -1,52 +1,56 @@
 <?php
 session_start();
 
-require_once "config/db.php";
+require_once __DIR__ . '/config/db.php';
 
-// Calculate cart quantity
 $cartCount = 0;
 
 if (isset($_SESSION['cart']) && is_array($_SESSION['cart'])) {
     $cartCount = array_sum($_SESSION['cart']);
 }
 
-// User session information
 $isLoggedIn = isset($_SESSION['user_id']);
 $fullName = $_SESSION['full_name'] ?? '';
 
-// Initialize popular menu items
+$successMessage = $_SESSION['success_msg'] ?? '';
+$errorMessage = $_SESSION['error_msg'] ?? '';
+unset($_SESSION['success_msg'], $_SESSION['error_msg']);
+
+$hostOnly = parse_url('http://' . ($_SERVER['HTTP_HOST'] ?? '127.0.0.1'), PHP_URL_HOST) ?: '127.0.0.1';
+$reservationHost = in_array($hostOnly, ['localhost', '127.0.0.1'], true) ? $hostOnly : 'localhost';
+$reservationUrl = getenv('RESERVATION_CREATE_URL') ?: "http://{$reservationHost}:8000/reservations/create";
+
 $popularItems = [];
-$databaseError = "";
-
 try {
+    $stmt = $pdo->query(
+        'SELECT item_id, name, category, description, price, image_path
+         FROM menu_items
+         WHERE is_available = 1
+         ORDER BY item_id ASC'
+    );
+    $allItems = $stmt->fetchAll();
+    $seenCategories = [];
+    $overflow = [];
 
-    // Retrieve available menu items from database
-    $sql = "SELECT
-                item_id,
-                name,
-                category,
-                description,
-                price,
-                image_path
-            FROM menu_items
-            WHERE is_available = 1
-            ORDER BY item_id DESC
-            LIMIT 4";
-
-    $result = $conn->query($sql);
-
-    while ($row = $result->fetch_assoc()) {
-
-        $popularItems[] = $row;
-
+    foreach ($allItems as $row) {
+        $cat = $row['category'];
+        if (!isset($seenCategories[$cat]) && count($popularItems) < 4) {
+            $seenCategories[$cat] = true;
+            $popularItems[] = $row;
+        } else {
+            $overflow[] = $row;
+        }
     }
 
-} catch (mysqli_sql_exception $e) {
-
-    error_log($e->getMessage());
-
-    $databaseError = "Unable to load popular dishes.";
-
+    foreach ($overflow as $row) {
+        if (count($popularItems) >= 4) {
+            break;
+        }
+        $popularItems[] = $row;
+    }
+} catch (PDOException $e) {
+    error_log('Popular menu load error (index.php): ' . $e->getMessage());
+    $popularItems = [];
 }
 ?>
 
@@ -207,7 +211,7 @@ try {
                     <li class="nav-item">
                         <a
                             class="nav-link"
-                            href="http://localhost:8000/reservations/create"
+                            href="<?= htmlspecialchars($reservationUrl) ?>"
                         >
                             Reservation
                         </a>
@@ -278,6 +282,24 @@ try {
     </nav>
 
 
+    <?php if ($successMessage || $errorMessage): ?>
+        <div class="container mt-3">
+            <?php if ($successMessage): ?>
+                <div class="alert alert-success alert-dismissible fade show mb-0" role="alert">
+                    <?= htmlspecialchars($successMessage) ?>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            <?php endif; ?>
+            <?php if ($errorMessage): ?>
+                <div class="alert alert-danger alert-dismissible fade show mb-0" role="alert">
+                    <?= htmlspecialchars($errorMessage) ?>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            <?php endif; ?>
+        </div>
+    <?php endif; ?>
+
+
     <!-- HERO SECTION -->
     <section class="hero-section">
 
@@ -310,7 +332,7 @@ try {
                         </a>
 
                         <a
-                            href="http://localhost:8000/reservations/create"
+                            href="<?= htmlspecialchars($reservationUrl) ?>"
                             class="btn btn-green ms-2"
                         >
                             Reserve a Table →
@@ -480,7 +502,7 @@ try {
                 </p>
 
                 <a
-                    href="http://localhost:8000/reservations/create"
+                    href="<?= htmlspecialchars($reservationUrl) ?>"
                     class="btn btn-green"
                 >
                     Reserve a Table →
@@ -493,7 +515,6 @@ try {
     </section>
 
 
-    
     <!-- POPULAR DISHES -->
     <section class="popular-section">
 
@@ -513,77 +534,34 @@ try {
 
             </div>
 
-        </div>
-
-        <?php if (!empty($databaseError)): ?>
-
-            <div class="alert alert-warning text-center">
-                <?= htmlspecialchars($databaseError) ?>
-            </div>
-
-        <?php elseif (empty($popularItems)): ?>
-
-            <p class="text-center">
-                No menu items are currently available.
-            </p>
-
-        <?php else: ?>
 
             <div class="row g-4">
 
-                <?php foreach ($popularItems as $item): ?>
-
+                <?php foreach ($popularItems as $dish): ?>
                     <div class="col-12 col-sm-6 col-lg-3">
 
                         <div class="food-card">
 
-                            <?php
-                            $imagePath = $item['image_path'] ?? '';
-
-                            if (
-                                empty($imagePath) ||
-                                !file_exists(__DIR__ . '/' . $imagePath)
-                            ) {
-                                $imagePath = 'images/hero-food.jpg';
-                            }
-                            ?>
-
                             <img
-                                src="<?= htmlspecialchars($imagePath) ?>"
-                                alt="<?= htmlspecialchars($item['name']) ?>"
+                                src="<?= htmlspecialchars($dish['image_path'] ?: 'images/burger.jpg') ?>"
+                                alt="<?= htmlspecialchars($dish['name']) ?>"
                             >
 
                             <div class="food-card-body">
 
                                 <span class="food-category">
-                                    <?= htmlspecialchars(
-                                        strtoupper($item['category'])
-                                    ) ?>
+                                    <?= htmlspecialchars(strtoupper($dish['category'])) ?>
                                 </span>
 
-                                <h5>
-                                    <?= htmlspecialchars($item['name']) ?>
-                                </h5>
+                                <h5><?= htmlspecialchars($dish['name']) ?></h5>
 
                                 <p>
-                                    <?= htmlspecialchars(
-                                        $item['description'] ?? ''
-                                    ) ?>
+                                    <?= htmlspecialchars($dish['description'] ?? '') ?>
                                 </p>
 
                                 <div class="food-card-footer">
-
-                                    <span>
-                                        RM <?= number_format(
-                                            (float) $item['price'],
-                                            2
-                                        ) ?>
-                                    </span>
-
-                                    <a href="menu.php">
-                                        View Menu →
-                                    </a>
-
+                                    <span>RM <?= number_format((float) $dish['price'], 2) ?></span>
+                                    <a href="menu.php">View Menu →</a>
                                 </div>
 
                             </div>
@@ -591,12 +569,10 @@ try {
                         </div>
 
                     </div>
-
                 <?php endforeach; ?>
 
             </div>
 
-        <?php endif; ?>
 
             <div class="text-center mt-5">
 
@@ -609,7 +585,6 @@ try {
         </div>
 
     </section>
-
 
 
     <!-- FOOTER -->
@@ -642,7 +617,7 @@ try {
                     <a href="index.php">Home</a>
                     <a href="menu.php">Menu</a>
 
-                    <a href="http://localhost:8000/reservations/create">
+                    <a href="<?= htmlspecialchars($reservationUrl) ?>">
                         Reservation
                     </a>
 

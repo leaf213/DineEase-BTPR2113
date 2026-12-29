@@ -1,3 +1,10 @@
+<?php
+if (!isset($reservationUrl)) {
+    $hostOnly = parse_url('http://' . ($_SERVER['HTTP_HOST'] ?? '127.0.0.1'), PHP_URL_HOST) ?: '127.0.0.1';
+    $reservationHost = in_array($hostOnly, ['localhost', '127.0.0.1'], true) ? $hostOnly : 'localhost';
+    $reservationUrl = getenv('RESERVATION_CREATE_URL') ?: "http://{$reservationHost}:8000/reservations/create";
+}
+?>
 <footer class="mt-5 pt-5 pb-3"
         style="background-color: #2C3527; color: white;">
 
@@ -47,7 +54,7 @@
                     </li>
 
                     <li class="mb-2">
-                        <a href="http://localhost:8000/reservations/create"
+                        <a href="<?= htmlspecialchars($reservationUrl) ?>"
                            class="text-decoration-none text-light">
                             Reservation
                         </a>

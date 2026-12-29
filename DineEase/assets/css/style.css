@@ -890,21 +890,6 @@ a {
     background: var(--cream);
 }
 
-.popular-section .container {
-    padding-left: 30px;
-    padding-right: 30px;
-}
-
-.popular-section .row {
-    margin-left: -12px;
-    margin-right: -12px;
-}
-
-.popular-section .row > div {
-    padding-left: 16px;
-    padding-right: 16px;
-}
-
 .food-card {
     height: 100%;
     background: white;

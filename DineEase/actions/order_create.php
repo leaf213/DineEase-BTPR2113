@@ -1,209 +1,192 @@
-
 <?php
-
 session_start();
-
-require_once "../config/db.php";
-
 date_default_timezone_set('Asia/Kuala_Lumpur');
 
-// Require login
-if (!isset($_SESSION['user_id'])) {
-    header("Location: ../login.php");
-    exit;
-}
-
-// Only accept POST requests
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header("Location: ../checkout.php");
+    header('Location: ../checkout.php');
     exit;
 }
 
-// Check whether cart is empty
-if (empty($_SESSION['cart']) || !is_array($_SESSION['cart'])) {
-    $_SESSION['error_msg'] = "Your shopping cart is empty.";
-    header("Location: ../cart.php");
+if (!isset($_SESSION['user_id'])) {
+    $_SESSION['error_msg'] = 'Please log in to place a pickup order.';
+    header('Location: ../login.php');
     exit;
 }
 
-// Get submitted form data
-$pickupDate = trim($_POST['pickup_date'] ?? '');
-$pickupTime = trim($_POST['pickup_time'] ?? '');
-$notes = trim($_POST['notes'] ?? '');
+require_once __DIR__ . '/../config/db.php';
 
-// Validate collection date
-$dateObject = DateTime::createFromFormat('!Y-m-d', $pickupDate);
+$userId = (int) $_SESSION['user_id'];
+$rawItemIds = $_POST['item_id'] ?? null;
+$rawQuantities = $_POST['quantity'] ?? null;
+$pickupDate = trim((string) ($_POST['pickup_date'] ?? ''));
+$pickupTime = trim((string) ($_POST['pickup_time'] ?? ''));
+// Form POST field is "notes" per specification & checkout.php; Group07.sql column is "special_notes".
+$notes = trim((string) ($_POST['notes'] ?? ''));
 
-if (
-    !$dateObject ||
-    $dateObject->format('Y-m-d') !== $pickupDate ||
-    $pickupDate < date('Y-m-d', strtotime('+1 day'))
-) {
-    $_SESSION['error_msg'] = "Please select a valid collection date.";
-    header("Location: ../checkout.php");
-    exit;
+$errors = [];
+
+// Validate pickup date (must be a real YYYY-MM-DD date and not earlier than today).
+$dateObj = DateTimeImmutable::createFromFormat('!Y-m-d', $pickupDate);
+$dateErrors = DateTimeImmutable::getLastErrors();
+$isValidDate = $dateObj !== false
+    && $dateObj->format('Y-m-d') === $pickupDate
+    && ($dateErrors === false || ($dateErrors['warning_count'] === 0 && $dateErrors['error_count'] === 0));
+
+if ($pickupDate === '') {
+    $errors[] = 'Please select a pickup date.';
+} elseif (!$isValidDate) {
+    $errors[] = 'Invalid pickup date format. Use YYYY-MM-DD.';
+} elseif ($pickupDate < date('Y-m-d')) {
+    $errors[] = 'Pickup date cannot be earlier than today.';
 }
 
-// Validate collection time
-$allowedTimes = [
-    '10:00', '10:30',
-    '11:00', '11:30',
-    '12:00', '12:30',
-    '13:00', '13:30',
-    '14:00', '14:30',
-    '15:00', '15:30',
-    '16:00', '16:30',
-    '17:00', '17:30',
-    '18:00'
-];
-
-if (!in_array($pickupTime, $allowedTimes, true)) {
-    $_SESSION['error_msg'] = "Please select a valid collection time.";
-    header("Location: ../checkout.php");
-    exit;
+// Validate pickup time (accepts HH:MM or HH:MM:SS and normalizes to HH:MM:SS).
+$normalizedTime = null;
+if ($pickupTime === '') {
+    $errors[] = 'Please select a pickup time.';
+} elseif (preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/', $pickupTime)) {
+    $normalizedTime = strlen($pickupTime) === 5 ? $pickupTime . ':00' : $pickupTime;
+} else {
+    $errors[] = 'Invalid pickup time format. Use HH:MM.';
 }
 
-// Validate order notes
-if (strlen($notes) > 500) {
-    $_SESSION['error_msg'] = "Order notes cannot exceed 500 characters.";
-    header("Location: ../checkout.php");
+if (mb_strlen($notes) > 500) {
+    $errors[] = 'Order notes cannot exceed 500 characters.';
+}
+
+// Validate item_id[] and quantity[] strictly (reject empty arrays, mismatched counts, <= 0 or non-integer values).
+$requestedItems = [];
+if (!is_array($rawItemIds) || !is_array($rawQuantities) || count($rawItemIds) === 0 || count($rawItemIds) !== count($rawQuantities)) {
+    $errors[] = 'Please include at least one valid menu item with a quantity.';
+} else {
+    $count = count($rawItemIds);
+    for ($i = 0; $i < $count; $i++) {
+        $itemId = filter_var($rawItemIds[$i], FILTER_VALIDATE_INT);
+        $quantity = filter_var($rawQuantities[$i], FILTER_VALIDATE_INT);
+
+        if ($itemId === false || $itemId <= 0) {
+            $errors[] = 'Invalid menu item selection.';
+            break;
+        }
+
+        if ($quantity === false || $quantity <= 0) {
+            $errors[] = 'Item quantity must be a whole number greater than 0.';
+            break;
+        }
+
+        if ($quantity > 100) {
+            $errors[] = 'Maximum quantity per item is 100.';
+            break;
+        }
+
+        $requestedItems[$itemId] = ($requestedItems[$itemId] ?? 0) + $quantity;
+
+        if ($requestedItems[$itemId] > 100) {
+            $errors[] = 'Maximum combined quantity per item is 100.';
+            break;
+        }
+    }
+}
+
+if (!empty($errors)) {
+    $_SESSION['error_msg'] = implode(' ', $errors);
+    header('Location: ../checkout.php');
     exit;
 }
 
 try {
+    $pdo->beginTransaction();
 
-    // Begin database transaction
-    $conn->begin_transaction();
+    $itemIds = array_keys($requestedItems);
+    $placeholders = implode(',', array_fill(0, count($itemIds), '?'));
+    $menuStmt = $pdo->prepare(
+        "SELECT item_id, name, price, is_available
+         FROM menu_items
+         WHERE item_id IN ({$placeholders})"
+    );
+    $menuStmt->execute($itemIds);
+    $menuRows = $menuStmt->fetchAll();
 
-    $totalAmount = 0;
+    $menuMap = [];
+    foreach ($menuRows as $row) {
+        $menuMap[(int) $row['item_id']] = $row;
+    }
+
     $orderItems = [];
+    $totalCents = 0;
 
-    // Retrieve current prices and availability
-    $menuSql = "SELECT item_id, price
-                FROM menu_items
-                WHERE item_id = ?
-                AND is_available = 1";
-
-    $menuStmt = $conn->prepare($menuSql);
-
-    foreach ($_SESSION['cart'] as $itemId => $quantity) {
-
-        $itemId = (int) $itemId;
-        $quantity = (int) $quantity;
-
-        if ($itemId <= 0 || $quantity < 1 || $quantity > 20) {
-            throw new Exception("Invalid cart item.");
+    foreach ($requestedItems as $itemId => $quantity) {
+        if (!isset($menuMap[$itemId])) {
+            $pdo->rollBack();
+            $_SESSION['error_msg'] = 'One or more selected menu items no longer exist.';
+            header('Location: ../checkout.php');
+            exit;
         }
 
-        $menuStmt->bind_param("i", $itemId);
-        $menuStmt->execute();
-
-        $menuStmt->bind_result($dbItemId, $dbPrice);
-
-        if (!$menuStmt->fetch()) {
-            throw new Exception(
-                "One or more items are no longer available."
-            );
+        $menuItem = $menuMap[$itemId];
+        if ((int) $menuItem['is_available'] !== 1) {
+            $pdo->rollBack();
+            $_SESSION['error_msg'] = "Sorry, {$menuItem['name']} is currently unavailable.";
+            header('Location: ../checkout.php');
+            exit;
         }
 
-        $menuStmt->free_result();
-
-        $unitPrice = (float) $dbPrice;
-        $subtotal = round($unitPrice * $quantity, 2);
-
-        $totalAmount += $subtotal;
+        // Compute prices server-side in integer cents to avoid floating-point drift.
+        $unitCents = (int) round(((float) $menuItem['price']) * 100);
+        $subtotalCents = $unitCents * $quantity;
+        $totalCents += $subtotalCents;
 
         $orderItems[] = [
             'item_id' => $itemId,
             'quantity' => $quantity,
-            'unit_price' => $unitPrice,
-            'subtotal' => $subtotal
+            'unit_price' => number_format($unitCents / 100, 2, '.', ''),
+            'subtotal' => number_format($subtotalCents / 100, 2, '.', ''),
         ];
     }
 
-    $menuStmt->close();
+    $totalAmount = number_format($totalCents / 100, 2, '.', '');
+    $notesValue = $notes !== '' ? $notes : null;
 
-    $totalAmount = round($totalAmount, 2);
-
-    if (empty($orderItems)) {
-        throw new Exception("Your shopping cart is empty.");
-    }
-
-    // Insert order into orders table
-    $orderSql = "INSERT INTO orders
-                (user_id, pickup_date, pickup_time,
-                 total_amount, status, special_notes)
-                VALUES (?, ?, ?, ?, 'Pending', ?)";
-
-    $orderStmt = $conn->prepare($orderSql);
-
-    $userId = (int) $_SESSION['user_id'];
-
-    $orderStmt->bind_param(
-        "issds",
+    $orderStmt = $pdo->prepare(
+        "INSERT INTO orders (user_id, pickup_date, pickup_time, total_amount, status, special_notes)
+         VALUES (?, ?, ?, ?, 'Pending', ?)"
+    );
+    $orderStmt->execute([
         $userId,
         $pickupDate,
-        $pickupTime,
+        $normalizedTime,
         $totalAmount,
-        $notes
+        $notesValue,
+    ]);
+
+    $orderId = (int) $pdo->lastInsertId();
+
+    $itemStmt = $pdo->prepare(
+        'INSERT INTO order_items (order_id, item_id, quantity, unit_price, subtotal)
+         VALUES (?, ?, ?, ?, ?)'
     );
-
-    $orderStmt->execute();
-
-    // Get newly created order ID
-    $orderId = $conn->insert_id;
-
-    $orderStmt->close();
-
-    // Insert individual items into order_items table
-    $itemSql = "INSERT INTO order_items
-                (order_id, item_id, quantity,
-                 unit_price, subtotal)
-                VALUES (?, ?, ?, ?, ?)";
-
-    $itemStmt = $conn->prepare($itemSql);
-
     foreach ($orderItems as $item) {
-
-        $itemStmt->bind_param(
-            "iiidd",
+        $itemStmt->execute([
             $orderId,
             $item['item_id'],
             $item['quantity'],
             $item['unit_price'],
-            $item['subtotal']
-        );
-
-        $itemStmt->execute();
+            $item['subtotal'],
+        ]);
     }
 
-    $itemStmt->close();
+    $pdo->commit();
 
-    // Commit transaction
-    $conn->commit();
-
-    // Clear shopping cart after successful order
     $_SESSION['cart'] = [];
-
-    $_SESSION['success_msg'] =
-        "Your order has been placed successfully! Order ID: #" . $orderId;
-
-    // Redirect to My Orders
-    header("Location: ../pickup_orders.php");
+    $_SESSION['success_msg'] = "Order #{$orderId} placed successfully! Total: RM {$totalAmount}.";
+    header('Location: ../pickup_orders.php');
     exit;
-
-} catch (Throwable $e) {
-
-    // Roll back database changes
-    $conn->rollback();
-
-    error_log($e->getMessage());
-
-    $_SESSION['error_msg'] =
-        "Unable to place your order. Please check your cart and try again.";
-
-    header("Location: ../checkout.php");
+} catch (PDOException $e) {
+    if ($pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
+    error_log('Order create error: ' . $e->getMessage());
+    $_SESSION['error_msg'] = 'Failed to place your order due to a server error. Please try again.';
+    header('Location: ../checkout.php');
     exit;
 }
-
-?>

@@ -1,111 +1,83 @@
-
 <?php
-
 session_start();
 
-require_once "../config/db.php";
-
-date_default_timezone_set('Asia/Kuala_Lumpur');
-
-// Require login
-if (!isset($_SESSION['user_id'])) {
-    header("Location: ../login.php");
-    exit;
-}
-
-// Only accept POST requests
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header("Location: ../pickup_orders.php");
+    header('Location: ../index.php');
     exit;
 }
 
-// Identify user role
+if (!isset($_SESSION['user_id'])) {
+    $_SESSION['error_msg'] = 'Please log in to delete an order.';
+    header('Location: ../login.php');
+    exit;
+}
+
+require_once __DIR__ . '/../config/db.php';
+
 $userId = (int) $_SESSION['user_id'];
-$isAdmin = strtolower(trim($_SESSION['role'] ?? '')) === 'admin';
+$isAdmin = strtolower($_SESSION['role'] ?? '') === 'admin';
 
-// Get submitted order ID
-$orderId = filter_input(INPUT_POST, 'order_id', FILTER_VALIDATE_INT);
+$redirectUrl = $isAdmin ? '../dashboard.php' : '../pickup_orders.php';
+if (!empty($_SERVER['HTTP_REFERER'])) {
+    $refererPath = parse_url($_SERVER['HTTP_REFERER'], PHP_URL_PATH);
+    $refererPage = $refererPath ? basename($refererPath) : '';
+    $allowedPages = $isAdmin ? ['dashboard.php', 'pickup_orders.php'] : ['pickup_orders.php'];
+    if (in_array($refererPage, $allowedPages, true)) {
+        $redirectUrl = '../' . $refererPage;
+    }
+}
 
-if (!$orderId || $orderId <= 0) {
-    $_SESSION['error_msg'] = "Invalid order ID.";
-    header("Location: ../pickup_orders.php");
+$orderId = filter_var($_POST['order_id'] ?? null, FILTER_VALIDATE_INT);
+
+if ($orderId === false || $orderId <= 0) {
+    $_SESSION['error_msg'] = 'Invalid order ID.';
+    header("Location: {$redirectUrl}");
     exit;
 }
 
 try {
+    $orderStmt = $pdo->prepare(
+        'SELECT order_id, user_id, status
+         FROM orders
+         WHERE order_id = ?
+         LIMIT 1'
+    );
+    $orderStmt->execute([$orderId]);
+    $order = $orderStmt->fetch();
 
-    // Begin database transaction
-    $conn->begin_transaction();
-
-    // Retrieve order information
-    $checkSql = "SELECT order_id, user_id, status
-                 FROM orders
-                 WHERE order_id = ?";
-
-    $checkStmt = $conn->prepare($checkSql);
-    $checkStmt->bind_param("i", $orderId);
-    $checkStmt->execute();
-
-    $result = $checkStmt->get_result();
-    $order = $result->fetch_assoc();
-
-    $checkStmt->close();
-
-    // Check whether order exists
     if (!$order) {
-        throw new Exception("Order not found.");
+        $_SESSION['error_msg'] = 'Order not found.';
+        header("Location: {$redirectUrl}");
+        exit;
     }
 
-    // Customers can only delete their own orders
     if (!$isAdmin && (int) $order['user_id'] !== $userId) {
-        throw new Exception("You are not allowed to delete this order.");
+        $_SESSION['error_msg'] = 'You do not have permission to delete this order.';
+        header("Location: {$redirectUrl}");
+        exit;
     }
 
-    // Customers cannot delete completed orders
     if (!$isAdmin && $order['status'] === 'Completed') {
-        throw new Exception(
-            "Completed orders cannot be deleted."
-        );
+        $_SESSION['error_msg'] = 'Completed orders cannot be deleted.';
+        header("Location: {$redirectUrl}");
+        exit;
     }
 
-    // Delete related order items first
-    $itemSql = "DELETE FROM order_items
-                WHERE order_id = ?";
+    // Related rows in order_items are removed automatically via ON DELETE CASCADE.
+    if ($isAdmin) {
+        $deleteStmt = $pdo->prepare('DELETE FROM orders WHERE order_id = ?');
+        $deleteStmt->execute([$orderId]);
+    } else {
+        $deleteStmt = $pdo->prepare('DELETE FROM orders WHERE order_id = ? AND user_id = ?');
+        $deleteStmt->execute([$orderId, $userId]);
+    }
 
-    $itemStmt = $conn->prepare($itemSql);
-    $itemStmt->bind_param("i", $orderId);
-    $itemStmt->execute();
-    $itemStmt->close();
-
-    // Delete the order
-    $deleteSql = "DELETE FROM orders
-                  WHERE order_id = ?";
-
-    $deleteStmt = $conn->prepare($deleteSql);
-    $deleteStmt->bind_param("i", $orderId);
-    $deleteStmt->execute();
-    $deleteStmt->close();
-
-    // Commit database changes
-    $conn->commit();
-
-    $_SESSION['success_msg'] =
-        "Order #" . $orderId . " has been deleted successfully.";
-
-} catch (Throwable $e) {
-
-    // Roll back if an error occurs
-    $conn->rollback();
-
-    error_log("Order Delete Error: " . $e->getMessage());
-
-    $_SESSION['error_msg'] =
-        "Unable to delete this order. Please try again.";
-
+    $_SESSION['success_msg'] = "Order #{$orderId} has been deleted successfully.";
+    header("Location: {$redirectUrl}");
+    exit;
+} catch (PDOException $e) {
+    error_log('Order delete error: ' . $e->getMessage());
+    $_SESSION['error_msg'] = 'Failed to delete the order due to a server error. Please try again.';
+    header("Location: {$redirectUrl}");
+    exit;
 }
-
-// Return to orders page
-header("Location: ../pickup_orders.php");
-exit;
-
-?>

@@ -1,110 +1,90 @@
-
-
 <?php
-
 session_start();
 
-require_once "config/db.php";
-
-// Initialize shopping cart
 if (!isset($_SESSION['cart']) || !is_array($_SESSION['cart'])) {
     $_SESSION['cart'] = [];
 }
 
-// Initialize menu data
+
+require_once __DIR__ . '/config/db.php';
+
+/*
+|--------------------------------------------------------------------------
+| MENU ITEMS (loaded dynamically from MySQL menu_items)
+|--------------------------------------------------------------------------
+*/
+
 $menuItems = [];
-$categories = ['All'];
-$databaseError = "";
-
-// Retrieve categories and menu items
 try {
-
-    // Get distinct categories directly from menu_items
-    $categorySql = "SELECT DISTINCT category
-                    FROM menu_items
-                    ORDER BY category";
-
-    $categoryResult = $conn->query($categorySql);
-
-    while ($row = $categoryResult->fetch_assoc()) {
-        $categories[] = $row['category'];
-    }
-
-    // Get available menu items
-    $menuSql = "SELECT
-                    item_id,
-                    name,
-                    description,
-                    price,
-                    image_path,
-                    category
-                FROM menu_items
-                WHERE is_available = 1
-                ORDER BY category, name";
-
-    $menuResult = $conn->query($menuSql);
-
-    while ($row = $menuResult->fetch_assoc()) {
-
-        $itemId = (int) $row['item_id'];
-
-        // Store database data in an associative array
-        $menuItems[$itemId] = [
+    $stmt = $pdo->query(
+        'SELECT item_id, name, category, description, price, image_path
+         FROM menu_items
+         WHERE is_available = 1
+         ORDER BY item_id ASC'
+    );
+    foreach ($stmt->fetchAll() as $row) {
+        $menuItems[(int) $row['item_id']] = [
             'name' => $row['name'],
             'description' => $row['description'] ?? '',
             'price' => (float) $row['price'],
             'category' => $row['category'],
-            'image' => $row['image_path'] ?? ''
+            'image' => $row['image_path'] ?: 'images/burger.jpg',
         ];
     }
-
-} catch (mysqli_sql_exception $e) {
-
-    error_log($e->getMessage());
-
-    $databaseError =
-        "Unable to load menu items. Please try again later.";
+} catch (PDOException $e) {
+    error_log('Menu load error (menu.php): ' . $e->getMessage());
+    $menuItems = [];
 }
 
-// Add item to cart
-if (
-    $_SERVER['REQUEST_METHOD'] === 'POST' &&
-    isset($_POST['add_to_cart'])
-) {
+
+/*
+|--------------------------------------------------------------------------
+| ADD TO CART
+|--------------------------------------------------------------------------
+*/
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_to_cart'])) {
 
     $itemId = (int) ($_POST['item_id'] ?? 0);
     $quantity = (int) ($_POST['quantity'] ?? 1);
 
-    if (
-        isset($menuItems[$itemId]) &&
-        $quantity >= 1 &&
-        $quantity <= 20
-    ) {
+    if (isset($menuItems[$itemId]) && $quantity >= 1 && $quantity <= 20) {
 
-        $currentQuantity =
-            (int) ($_SESSION['cart'][$itemId] ?? 0);
+        $currentQuantity = (int) ($_SESSION['cart'][$itemId] ?? 0);
 
-        $_SESSION['cart'][$itemId] =
-            min(20, $currentQuantity + $quantity);
+        $_SESSION['cart'][$itemId] = min(20, $currentQuantity + $quantity);
 
-        $_SESSION['success_msg'] =
-            'Item successfully added to your cart!';
+        $_SESSION['success_msg'] = 'Item successfully added to your cart!';
     }
 
     header('Location: menu.php');
     exit;
 }
 
-// Session information
+
+/*
+|--------------------------------------------------------------------------
+| SESSION DATA
+|--------------------------------------------------------------------------
+*/
+
 $cartCount = array_sum($_SESSION['cart']);
 
 $isLoggedIn = isset($_SESSION['user_id']);
 
 $fullName = $_SESSION['full_name'] ?? '';
 
+$categories = empty($menuItems)
+    ? ['All']
+    : array_merge(['All'], array_values(array_unique(array_column($menuItems, 'category'))));
+
 $successMessage = $_SESSION['success_msg'] ?? '';
 
 unset($_SESSION['success_msg']);
+
+$hostOnly = parse_url('http://' . ($_SERVER['HTTP_HOST'] ?? '127.0.0.1'), PHP_URL_HOST) ?: '127.0.0.1';
+$reservationHost = in_array($hostOnly, ['localhost', '127.0.0.1'], true) ? $hostOnly : 'localhost';
+$reservationUrl = getenv('RESERVATION_CREATE_URL') ?: "http://{$reservationHost}:8000/reservations/create";
 
 ?>
 
@@ -438,7 +418,7 @@ unset($_SESSION['success_msg']);
                 <li class="nav-item">
                     <a
                         class="nav-link"
-                        href="http://localhost:8000/reservations/create"
+                        href="<?= htmlspecialchars($reservationUrl) ?>"
                     >
                         Reservation
                     </a>
@@ -766,7 +746,7 @@ unset($_SESSION['success_msg']);
                     Menu
                 </a>
 
-                <a href="http://localhost:8000/reservations/create">
+                <a href="<?= htmlspecialchars($reservationUrl) ?>">
                     Reservation
                 </a>
 

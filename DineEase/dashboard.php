@@ -1,19 +1,11 @@
-
 <?php
 
 session_start();
 
-require_once "config/db.php";
 
 // ========================================
 // REQUIRE LOGIN
 // ========================================
-
-if (!isset($_SESSION['user_id'])) {
-
-    header('Location: login.php');
-    exit;
-}
 
 
 // ========================================
@@ -25,6 +17,7 @@ $userRole = strtolower($_SESSION['role'] ?? '');
 if ($userRole !== 'admin') {
 
     header('Location: index.php');
+
     exit;
 }
 
@@ -41,59 +34,61 @@ $successMessage = $_SESSION['success_msg'] ?? '';
 unset($_SESSION['error_msg'], $_SESSION['success_msg']);
 
 
-// ========================================
-// DATABASE STATISTICS
-// ========================================
+require_once __DIR__ . '/config/db.php';
 
-$totalOrders = 0;
-$pendingOrders = 0;
-$totalCustomers = 0;
-$totalMenuItems = 0;
+$hostOnly = parse_url('http://' . ($_SERVER['HTTP_HOST'] ?? '127.0.0.1'), PHP_URL_HOST) ?: '127.0.0.1';
+$reservationHost = in_array($hostOnly, ['localhost', '127.0.0.1'], true) ? $hostOnly : 'localhost';
+$reservationUrl = getenv('RESERVATION_CREATE_URL') ?: "http://{$reservationHost}:8000/reservations/create";
+
+$allowedStatuses = ['Pending', 'Preparing', 'Ready', 'Completed', 'Cancelled'];
+$totalOrders = '0';
+$pendingOrders = '0';
+$totalCustomers = '0';
+$totalMenuItems = '0';
+$orders = [];
 
 try {
+    $totalOrders = (string) (int) $pdo->query('SELECT COUNT(*) FROM orders')->fetchColumn();
+    $pendingOrders = (string) (int) $pdo->query("SELECT COUNT(*) FROM orders WHERE status = 'Pending'")->fetchColumn();
+    $totalCustomers = (string) (int) $pdo->query("SELECT COUNT(*) FROM users WHERE role = 'customer'")->fetchColumn();
+    $totalMenuItems = (string) (int) $pdo->query('SELECT COUNT(*) FROM menu_items')->fetchColumn();
 
-    // Total number of orders
-    $orderSql = "SELECT COUNT(*) AS total
-                 FROM orders";
+    $orderStmt = $pdo->query(
+        'SELECT o.order_id, o.user_id, u.full_name, u.email, o.pickup_date, o.pickup_time,
+                o.total_amount, o.status, o.special_notes, o.created_at
+         FROM orders o
+         INNER JOIN users u ON u.user_id = o.user_id
+         ORDER BY o.order_id DESC'
+    );
+    $orderRows = $orderStmt->fetchAll();
 
-    $orderResult = $conn->query($orderSql);
+    if (!empty($orderRows)) {
+        $orderIds = array_column($orderRows, 'order_id');
+        $placeholders = implode(',', array_fill(0, count($orderIds), '?'));
+        $itemStmt = $pdo->prepare(
+            "SELECT oi.order_id, oi.quantity, m.name
+             FROM order_items oi
+             INNER JOIN menu_items m ON m.item_id = oi.item_id
+             WHERE oi.order_id IN ({$placeholders})
+             ORDER BY oi.order_item_id ASC"
+        );
+        $itemStmt->execute($orderIds);
 
-    $totalOrders = (int) $orderResult->fetch_assoc()['total'];
+        $itemsByOrder = [];
+        foreach ($itemStmt->fetchAll() as $itemRow) {
+            $itemsByOrder[(int) $itemRow['order_id']][] = $itemRow['name'] . ' ×' . (int) $itemRow['quantity'];
+        }
 
-
-    // Number of pending orders
-    $pendingSql = "SELECT COUNT(*) AS total
-                   FROM orders
-                   WHERE status = 'Pending'";
-
-    $pendingResult = $conn->query($pendingSql);
-
-    $pendingOrders = (int) $pendingResult->fetch_assoc()['total'];
-
-
-    // Total number of customers
-    $customerSql = "SELECT COUNT(*) AS total
-                    FROM users
-                    WHERE role = 'customer'";
-
-    $customerResult = $conn->query($customerSql);
-
-    $totalCustomers = (int) $customerResult->fetch_assoc()['total'];
-
-
-    // Total number of menu items
-    $menuSql = "SELECT COUNT(*) AS total
-                FROM menu_items";
-
-    $menuResult = $conn->query($menuSql);
-
-    $totalMenuItems = (int) $menuResult->fetch_assoc()['total'];
-
-} catch (mysqli_sql_exception $e) {
-
-    error_log("Dashboard Statistics Error: " . $e->getMessage());
-
-    $errorMessage = "Unable to load dashboard statistics. Please try again later.";
+        foreach ($orderRows as $row) {
+            $row['item_summary'] = implode(', ', $itemsByOrder[(int) $row['order_id']] ?? []);
+            $orders[] = $row;
+        }
+    }
+} catch (PDOException $e) {
+    error_log('Dashboard load error: ' . $e->getMessage());
+    if ($errorMessage === '') {
+        $errorMessage = 'Unable to load dashboard data from the database.';
+    }
 }
 
 ?>
@@ -390,6 +385,30 @@ try {
                 font-size: 0.65rem;
             }
 
+        }
+
+        .orders-table-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.04);
+            overflow: hidden;
+            margin-top: 35px;
+        }
+
+        .orders-table-card thead th {
+            background-color: #4A6B3E;
+            color: #FFFFFF;
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            white-space: nowrap;
+            border-bottom: none;
+            padding: 13px 14px;
+        }
+
+        .orders-table-card tbody td {
+            padding: 13px 14px;
+            vertical-align: middle;
         }
 
     </style>
@@ -729,17 +748,96 @@ try {
             </div>
 
 
-            <!-- INTEGRATION NOTICE -->
+            <!-- MANAGE PICKUP ORDERS -->
+            <div class="orders-table-card">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 p-4 border-bottom">
+                    <div>
+                        <h5 class="section-title mb-1">Manage Pickup Orders</h5>
+                        <small class="text-muted">Update order statuses or delete orders with confirmation.</small>
+                    </div>
+                    <span class="badge rounded-pill px-3 py-2" style="background:#edf3e9;color:#4A6B3E;">
+                        <?= count($orders) ?> Order(s)
+                    </span>
+                </div>
 
-            <div class="integration-notice">
-
-                 <i
-                    class="fa-solid fa-circle-info me-2"
-                    style="color:#F38C2C;">
-                </i>
-
-                Dashboard statistics are updated automatically based on the latest database records.
-
+                <?php if (empty($orders)): ?>
+                    <div class="text-center py-5 text-muted">
+                        <i class="fa-solid fa-receipt fa-2x mb-2" style="color:#A8B59D;"></i>
+                        <p class="mb-0">No pickup orders found yet.</p>
+                    </div>
+                <?php else: ?>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>#ID</th>
+                                    <th>Customer</th>
+                                    <th>Items</th>
+                                    <th>Pickup Slot</th>
+                                    <th>Total</th>
+                                    <th>Notes</th>
+                                    <th>Status Update</th>
+                                    <th class="text-end">Delete</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php foreach ($orders as $order): ?>
+                                    <?php
+                                    $orderId = (int) $order['order_id'];
+                                    $pickupTimeDisplay = date('g:i A', strtotime($order['pickup_time']));
+                                    ?>
+                                    <tr>
+                                        <td class="fw-bold" style="color:#4A6B3E;">#<?= $orderId ?></td>
+                                        <td>
+                                            <div class="fw-semibold"><?= htmlspecialchars($order['full_name']) ?></div>
+                                            <small class="text-muted"><?= htmlspecialchars($order['email']) ?></small>
+                                        </td>
+                                        <td style="min-width:180px;">
+                                            <small><?= htmlspecialchars($order['item_summary'] ?: '—') ?></small>
+                                        </td>
+                                        <td class="text-nowrap">
+                                            <div><?= htmlspecialchars($order['pickup_date']) ?></div>
+                                            <small class="text-muted"><?= htmlspecialchars($pickupTimeDisplay) ?></small>
+                                        </td>
+                                        <td class="fw-semibold text-nowrap">
+                                            RM <?= number_format((float) $order['total_amount'], 2) ?>
+                                        </td>
+                                        <td style="max-width:170px;">
+                                            <small class="text-muted"><?= htmlspecialchars($order['special_notes'] ?: '—') ?></small>
+                                        </td>
+                                        <td style="min-width:210px;">
+                                            <form method="POST" action="actions/order_update.php" class="d-flex gap-2 align-items-center">
+                                                <input type="hidden" name="order_id" value="<?= $orderId ?>">
+                                                <select name="status" class="form-select form-select-sm" aria-label="Order #<?= $orderId ?> status">
+                                                    <?php foreach ($allowedStatuses as $st): ?>
+                                                        <option value="<?= $st ?>" <?= $order['status'] === $st ? 'selected' : '' ?>>
+                                                            <?= $st ?>
+                                                        </option>
+                                                    <?php endforeach; ?>
+                                                </select>
+                                                <button type="submit" class="btn btn-sm flex-shrink-0" style="background:#4A6B3E;color:#fff;font-weight:600;">
+                                                    Save
+                                                </button>
+                                            </form>
+                                        </td>
+                                        <td class="text-end text-nowrap">
+                                            <button
+                                                type="button"
+                                                class="btn btn-sm btn-outline-danger"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#adminDeleteOrderModal"
+                                                data-order-id="<?= $orderId ?>"
+                                                data-order-summary="Order #<?= $orderId ?> — <?= htmlspecialchars($order['full_name']) ?> (RM <?= number_format((float) $order['total_amount'], 2) ?>)"
+                                            >
+                                                <i class="fa-solid fa-trash me-1"></i>Delete
+                                            </button>
+                                        </td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                <?php endif; ?>
             </div>
 
         </div>
@@ -789,7 +887,7 @@ try {
                         Menu
                     </a>
 
-                    <a href="http://localhost:8000/reservations/create">
+                    <a href="<?= htmlspecialchars($reservationUrl) ?>">
                         Reservation
                     </a>
 
@@ -833,6 +931,45 @@ try {
     <!-- BOOTSTRAP JAVASCRIPT -->
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- ADMIN DELETE ORDER CONFIRMATION MODAL -->
+    <div class="modal fade" id="adminDeleteOrderModal" tabindex="-1" aria-labelledby="adminDeleteOrderModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 rounded-4 shadow">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold text-danger" id="adminDeleteOrderModalLabel">
+                        <i class="fa-solid fa-triangle-exclamation me-2"></i>Confirm Order Deletion
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-2">Permanently delete this pickup order and its items?</p>
+                    <div class="p-3 rounded-3 small fw-semibold" style="background:#FDF8F2;border:1px solid #EAECE5;" id="adminDeleteOrderSummary"></div>
+                    <p class="small text-danger mt-2 mb-0">This action cannot be undone.</p>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <form method="POST" action="actions/order_delete.php">
+                        <input type="hidden" name="order_id" id="adminDeleteOrderId" value="">
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fa-solid fa-trash me-1"></i>Yes, Delete
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const adminDeleteOrderModal = document.getElementById('adminDeleteOrderModal');
+        if (adminDeleteOrderModal) {
+            adminDeleteOrderModal.addEventListener('show.bs.modal', function (event) {
+                const button = event.relatedTarget;
+                document.getElementById('adminDeleteOrderId').value = button.getAttribute('data-order-id');
+                document.getElementById('adminDeleteOrderSummary').textContent = button.getAttribute('data-order-summary');
+            });
+        }
+    </script>
 
 </body>
 

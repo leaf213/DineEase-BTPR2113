@@ -16,6 +16,10 @@ $pageTitle = $pageTitle ?? 'DineEase - Online Food Pre-Order';
 $activePage = $activePage ?? '';
 
 $cartLink = $isLoggedIn ? 'cart.php' : 'login.php';
+
+$hostOnly = parse_url('http://' . ($_SERVER['HTTP_HOST'] ?? '127.0.0.1'), PHP_URL_HOST) ?: '127.0.0.1';
+$reservationHost = in_array($hostOnly, ['localhost', '127.0.0.1'], true) ? $hostOnly : 'localhost';
+$reservationUrl = getenv('RESERVATION_CREATE_URL') ?: "http://{$reservationHost}:8000/reservations/create";
 ?>
 
 <!DOCTYPE html>
@@ -342,7 +346,7 @@ $cartLink = $isLoggedIn ? 'cart.php' : 'login.php';
                     <li class="nav-item">
                         <a
                             class="nav-link <?= $activePage === 'reservation' ? 'active' : '' ?>"
-                            href="http://localhost:8000/reservations/create">
+                            href="<?= htmlspecialchars($reservationUrl) ?>">
                             Reservation
                         </a>
                     </li>

@@ -1,103 +1,64 @@
-
-
 <?php
-
 session_start();
 
-require_once "config/db.php";
-
-// Require login
 if (!isset($_SESSION['user_id'])) {
     header('Location: login.php');
     exit;
 }
 
-// Set Malaysia timezone
-date_default_timezone_set('Asia/Kuala_Lumpur');
 
-// Initialize cart
+require_once __DIR__ . '/config/db.php';
+
+// ========================================
+// MENU DATA (loaded dynamically from MySQL menu_items)
+// ========================================
+
+$menuItems = [];
+try {
+    $stmt = $pdo->query(
+        'SELECT item_id, name, category, description, price, image_path
+         FROM menu_items
+         WHERE is_available = 1
+         ORDER BY item_id ASC'
+    );
+    foreach ($stmt->fetchAll() as $row) {
+        $menuItems[(int) $row['item_id']] = [
+            'name' => $row['name'],
+            'price' => (float) $row['price'],
+            'image' => $row['image_path'] ?: 'images/burger.jpg',
+        ];
+    }
+} catch (PDOException $e) {
+    error_log('Menu load error (checkout.php): ' . $e->getMessage());
+    $menuItems = [];
+}
+
+
+// ========================================
+// CHECKOUT VARIABLES
+// ========================================
+
 if (!isset($_SESSION['cart']) || !is_array($_SESSION['cart'])) {
     $_SESSION['cart'] = [];
 }
 
-// Initialize variables
-$menuItems = [];
-$total = 0;
-$cartWarning = '';
+$cartCount = array_sum($_SESSION['cart']);
 
-$isLoggedIn = true;
+$isLoggedIn = isset($_SESSION['user_id']);
+
 $fullName = $_SESSION['full_name'] ?? '';
+
+$total = 0;
 
 $minDate = date('Y-m-d', strtotime('+1 day'));
 
-// Retrieve available menu items
-try {
+$errorMessage = $_SESSION['error_msg'] ?? '';
+$successMessage = $_SESSION['success_msg'] ?? '';
+unset($_SESSION['error_msg'], $_SESSION['success_msg']);
 
-    $sql = "SELECT
-                item_id,
-                name,
-                price,
-                image_path
-            FROM menu_items
-            WHERE is_available = 1";
-
-    $result = $conn->query($sql);
-
-    while ($row = $result->fetch_assoc()) {
-
-        $itemId = (int) $row['item_id'];
-
-        $menuItems[$itemId] = [
-            'name' => $row['name'],
-            'price' => (float) $row['price'],
-            'image' => $row['image_path'] ?? ''
-        ];
-    }
-
-} catch (mysqli_sql_exception $e) {
-
-    error_log($e->getMessage());
-
-    die("Unable to load checkout information. Please try again later.");
-}
-
-// Remove unavailable or invalid items from cart
-$removedCount = 0;
-
-foreach ($_SESSION['cart'] as $itemId => $quantity) {
-
-    $itemId = (int) $itemId;
-    $quantity = (int) $quantity;
-
-    if (!isset($menuItems[$itemId]) || $quantity < 1) {
-
-        unset($_SESSION['cart'][$itemId]);
-        $removedCount++;
-
-    } else {
-
-        $_SESSION['cart'][$itemId] = min(20, $quantity);
-    }
-}
-
-if ($removedCount > 0) {
-    $cartWarning = "Some items were removed because they are no longer available.";
-}
-
-// Calculate order total using current database prices
-foreach ($_SESSION['cart'] as $itemId => $quantity) {
-
-    $itemId = (int) $itemId;
-    $quantity = (int) $quantity;
-
-    if (isset($menuItems[$itemId]) && $quantity > 0) {
-
-        $total += $menuItems[$itemId]['price'] * $quantity;
-    }
-}
-
-// Update cart count
-$cartCount = array_sum($_SESSION['cart']);
+$hostOnly = parse_url('http://' . ($_SERVER['HTTP_HOST'] ?? '127.0.0.1'), PHP_URL_HOST) ?: '127.0.0.1';
+$reservationHost = in_array($hostOnly, ['localhost', '127.0.0.1'], true) ? $hostOnly : 'localhost';
+$reservationUrl = getenv('RESERVATION_CREATE_URL') ?: "http://{$reservationHost}:8000/reservations/create";
 
 ?>
 
@@ -386,7 +347,7 @@ $cartCount = array_sum($_SESSION['cart']);
 
                         <a
                             class="nav-link"
-                            href="http://localhost:8000/reservations/create">
+                            href="<?= htmlspecialchars($reservationUrl) ?>">
 
                             Reservation
 
@@ -503,12 +464,21 @@ $cartCount = array_sum($_SESSION['cart']);
 
         <div class="container">
 
+            <?php if ($successMessage): ?>
+                <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
+                    <?= htmlspecialchars($successMessage) ?>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            <?php endif; ?>
+
+            <?php if ($errorMessage): ?>
+                <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
+                    <?= htmlspecialchars($errorMessage) ?>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            <?php endif; ?>
+
             <?php if (empty($_SESSION['cart'])): ?>
-                <?php if ($cartWarning): ?>
-                    <div class="alert alert-warning mb-4">
-                     <?= htmlspecialchars($cartWarning) ?>
-                     </div>
-                <?php endif; ?>
 
                 <div class="checkout-box text-center">
 
@@ -670,6 +640,8 @@ $cartCount = array_sum($_SESSION['cart']);
 
                                     $subtotal = $item['price'] * $quantity;
 
+                                    $total += $subtotal;
+
                                     ?>
 
 
@@ -698,6 +670,22 @@ $cartCount = array_sum($_SESSION['cart']);
                                         <strong>
                                             RM <?= number_format($subtotal, 2) ?>
                                         </strong>
+
+
+                                        <!-- HIDDEN ITEM ID -->
+
+                                        <input
+                                            type="hidden"
+                                            name="item_id[]"
+                                            value="<?= (int) $itemId ?>">
+
+
+                                        <!-- HIDDEN QUANTITY -->
+
+                                        <input
+                                            type="hidden"
+                                            name="quantity[]"
+                                            value="<?= $quantity ?>">
 
                                     </div>
 
@@ -812,7 +800,7 @@ $cartCount = array_sum($_SESSION['cart']);
                         Menu
                     </a>
 
-                    <a href="http://localhost:8000/reservations/create">
+                    <a href="<?= htmlspecialchars($reservationUrl) ?>">
                         Reservation
                     </a>
 

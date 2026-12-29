@@ -1,97 +1,60 @@
-
-
 <?php
-
 session_start();
 
-// Require login
 if (!isset($_SESSION['user_id'])) {
     header('Location: login.php');
     exit;
 }
 
-// Connect to database
-require_once "config/db.php";
+/*
+|--------------------------------------------------------------------------
+| CART INITIALIZATION
+|--------------------------------------------------------------------------
+*/
 
-// Initialize shopping cart
 if (!isset($_SESSION['cart']) || !is_array($_SESSION['cart'])) {
     $_SESSION['cart'] = [];
 }
 
-// Initialize variables
+
+require_once __DIR__ . '/config/db.php';
+
+/*
+|--------------------------------------------------------------------------
+| MENU ITEMS (loaded dynamically from MySQL menu_items)
+|--------------------------------------------------------------------------
+*/
+
 $menuItems = [];
-$cartItems = [];
-$total = 0;
-$cartWarning = '';
-$databaseError = '';
-
-$isLoggedIn = isset($_SESSION['user_id']);
-$fullName = $_SESSION['full_name'] ?? '';
-
 try {
-
-    // Retrieve available menu items from database
-    $sql = "SELECT
-                item_id,
-                name,
-                description,
-                price,
-                image_path,
-                category
-            FROM menu_items
-            WHERE is_available = 1
-            ORDER BY name";
-
-    $result = $conn->query($sql);
-
-    while ($row = $result->fetch_assoc()) {
-
-        $itemId = (int) $row['item_id'];
-
-        $menuItems[$itemId] = [
+    $stmt = $pdo->query(
+        'SELECT item_id, name, category, description, price, image_path
+         FROM menu_items
+         WHERE is_available = 1
+         ORDER BY item_id ASC'
+    );
+    foreach ($stmt->fetchAll() as $row) {
+        $menuItems[(int) $row['item_id']] = [
             'name' => $row['name'],
             'description' => $row['description'] ?? '',
             'price' => (float) $row['price'],
             'category' => $row['category'],
-            'image' => $row['image_path'] ?? ''
+            'image' => $row['image_path'] ?: 'images/burger.jpg',
         ];
     }
-
-} catch (mysqli_sql_exception $e) {
-
-    error_log($e->getMessage());
-
-    $databaseError = "Unable to load your cart. Please try again later.";
+} catch (PDOException $e) {
+    error_log('Menu load error (cart.php): ' . $e->getMessage());
+    $menuItems = [];
 }
 
-// Remove items that no longer exist or are unavailable
-if (empty($databaseError)) {
 
-    $removedCount = 0;
+/*
+|--------------------------------------------------------------------------
+| CART ACTIONS
+|--------------------------------------------------------------------------
+*/
 
-    foreach ($_SESSION['cart'] as $itemId => $quantity) {
-
-        $itemId = (int) $itemId;
-        $quantity = (int) $quantity;
-
-        if (!isset($menuItems[$itemId]) || $quantity < 1) {
-
-            unset($_SESSION['cart'][$itemId]);
-            $removedCount++;
-
-        } else {
-
-            $_SESSION['cart'][$itemId] = min(20, $quantity);
-        }
-    }
-
-    if ($removedCount > 0) {
-        $cartWarning = "Some items were removed because they are no longer available.";
-    }
-}
-
-// Handle cart actions
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && empty($databaseError)) {
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $action = $_POST['action'] ?? '';
     $itemId = (int) ($_POST['item_id'] ?? 0);
@@ -124,7 +87,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && empty($databaseError)) {
         unset($_SESSION['cart'][$itemId]);
     }
 
-    // Clear entire cart
+    // Clear cart
     elseif ($action === 'clear') {
 
         $_SESSION['cart'] = [];
@@ -134,13 +97,38 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && empty($databaseError)) {
     exit;
 }
 
-// Calculate cart items and total amount
+
+/*
+|--------------------------------------------------------------------------
+| USER AND CART INFORMATION
+|--------------------------------------------------------------------------
+*/
+
+$cartCount = 0;
+
+foreach ($_SESSION['cart'] as $quantity) {
+    $cartCount += (int) $quantity;
+}
+
+$isLoggedIn = isset($_SESSION['user_id']);
+
+$hostOnly = parse_url('http://' . ($_SERVER['HTTP_HOST'] ?? '127.0.0.1'), PHP_URL_HOST) ?: '127.0.0.1';
+$reservationHost = in_array($hostOnly, ['localhost', '127.0.0.1'], true) ? $hostOnly : 'localhost';
+$reservationUrl = getenv('RESERVATION_CREATE_URL') ?: "http://{$reservationHost}:8000/reservations/create";
+$fullName = $_SESSION['full_name'] ?? '';
+
+$total = 0;
+$cartItems = [];
+
 foreach ($_SESSION['cart'] as $itemId => $quantity) {
 
     $itemId = (int) $itemId;
     $quantity = (int) $quantity;
 
-    if (isset($menuItems[$itemId]) && $quantity > 0) {
+    if (
+        isset($menuItems[$itemId]) &&
+        $quantity > 0
+    ) {
 
         $item = $menuItems[$itemId];
 
@@ -154,11 +142,7 @@ foreach ($_SESSION['cart'] as $itemId => $quantity) {
     }
 }
 
-// Calculate total quantity for navigation bar
-$cartCount = array_sum($_SESSION['cart']);
-
 ?>
-
 
 <!DOCTYPE html>
 <html lang="en">
@@ -530,7 +514,7 @@ $cartCount = array_sum($_SESSION['cart']);
                 <li class="nav-item">
                     <a
                         class="nav-link"
-                        href="http://localhost:8000/reservations/create"
+                        href="<?= htmlspecialchars($reservationUrl) ?>"
                     >
                         Reservation
                     </a>
@@ -617,23 +601,6 @@ $cartCount = array_sum($_SESSION['cart']);
             </p>
 
         </div>
-
-        
-        <?php if ($databaseError): ?>
-
-            <div class="alert alert-danger">
-             <?= htmlspecialchars($databaseError) ?>
-            </div>
-
-        <?php endif; ?>
-
-        <?php if ($cartWarning): ?>
-
-            <div class="alert alert-warning">
-              <?= htmlspecialchars($cartWarning) ?>
-            </div>
-
-        <?php endif; ?>
 
 
         <?php if (empty($cartItems)): ?>
@@ -957,7 +924,7 @@ $cartCount = array_sum($_SESSION['cart']);
                     Menu
                 </a>
 
-                <a href="http://localhost:8000/reservations/create">
+                <a href="<?= htmlspecialchars($reservationUrl) ?>">
                     Reservation
                 </a>
 

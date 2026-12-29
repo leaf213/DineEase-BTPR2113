@@ -1,130 +1,90 @@
-
 <?php
-
 session_start();
 
-require_once "../config/db.php";
-
-// Only allow POST requests
-if ($_SERVER["REQUEST_METHOD"] !== "POST") {
-    header("Location: ../register.php");
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    header('Location: ../register.php');
     exit;
 }
 
-// Receive form data
-$fullName = trim($_POST["full_name"] ?? "");
-$email = trim($_POST["email"] ?? "");
-$phone = trim($_POST["phone"] ?? "");
-$password = $_POST["password"] ?? "";
-$confirmPassword = $_POST["confirm_password"] ?? "";
+require_once __DIR__ . '/../config/db.php';
 
-// Preserve input values
-$_SESSION["old_full_name"] = $fullName;
-$_SESSION["old_email"] = $email;
-$_SESSION["old_phone"] = $phone;
+$fullName = trim((string) ($_POST['full_name'] ?? ''));
+$email = strtolower(trim((string) ($_POST['email'] ?? '')));
+$phone = trim((string) ($_POST['phone'] ?? ''));
+$password = (string) ($_POST['password'] ?? '');
+$confirmPassword = (string) ($_POST['confirm_password'] ?? '');
 
-// Validate required fields
-if (
-    empty($fullName) ||
-    empty($email) ||
-    empty($phone) ||
-    empty($password) ||
-    empty($confirmPassword)
-) {
-    $_SESSION["error_msg"] = "Please fill in all required fields.";
-    header("Location: ../register.php");
-    exit;
+$_SESSION['old_full_name'] = $fullName;
+$_SESSION['old_email'] = $email;
+$_SESSION['old_phone'] = $phone;
+
+$errors = [];
+
+if ($fullName === '' || $email === '' || $password === '' || $confirmPassword === '') {
+    $errors[] = 'Please fill in all required fields.';
 }
 
-// Validate email
-if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-    $_SESSION["error_msg"] = "Please enter a valid email address.";
-    header("Location: ../register.php");
-    exit;
+if ($fullName !== '' && (mb_strlen($fullName) < 2 || mb_strlen($fullName) > 100)) {
+    $errors[] = 'Full name must be between 2 and 100 characters.';
 }
 
-// Validate password length
-if (strlen($password) < 8) {
-    $_SESSION["error_msg"] = "Password must contain at least 8 characters.";
-    header("Location: ../register.php");
-    exit;
+if ($email !== '' && (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 100)) {
+    $errors[] = 'Please enter a valid email address (max 100 characters).';
 }
 
-// Confirm password
-if ($password !== $confirmPassword) {
-    $_SESSION["error_msg"] = "Passwords do not match.";
-    header("Location: ../register.php");
+if ($phone !== '' && !preg_match('/^[0-9+\-\s()]{7,20}$/', $phone)) {
+    $errors[] = 'Phone number must be 7-20 characters containing digits, spaces, +, -, or parentheses.';
+}
+
+// Per interface specification: password must be at least 6 characters.
+if ($password !== '' && strlen($password) < 6) {
+    $errors[] = 'Password must be at least 6 characters long.';
+}
+
+if ($password !== '' && $confirmPassword !== '' && $password !== $confirmPassword) {
+    $errors[] = 'Password and confirm password do not match.';
+}
+
+if (!empty($errors)) {
+    $_SESSION['error_msg'] = implode(' ', $errors);
+    header('Location: ../register.php');
     exit;
 }
 
 try {
+    $checkStmt = $pdo->prepare('SELECT user_id FROM users WHERE email = ? LIMIT 1');
+    $checkStmt->execute([$email]);
 
-    // Check whether email already exists
-    $checkEmail = $conn->prepare(
-        "SELECT user_id FROM users WHERE email = ?"
-    );
-
-    $checkEmail->bind_param("s", $email);
-    $checkEmail->execute();
-    $checkEmail->store_result();
-
-    if ($checkEmail->num_rows > 0) {
-        $_SESSION["error_msg"] = "This email is already registered.";
-
-        $checkEmail->close();
-
-        header("Location: ../register.php");
+    if ($checkStmt->fetch()) {
+        $_SESSION['error_msg'] = 'This email address is already registered.';
+        header('Location: ../register.php');
         exit;
     }
 
-    $checkEmail->close();
+    $passwordHash = password_hash($password, PASSWORD_DEFAULT);
+    $phoneValue = $phone !== '' ? $phone : null;
 
-    // Hash password before storing
-    $hashedPassword = password_hash(
-        $password,
-        PASSWORD_DEFAULT
+    $insertStmt = $pdo->prepare(
+        "INSERT INTO users (full_name, email, password_hash, phone, role)
+         VALUES (?, ?, ?, ?, 'customer')"
     );
+    $insertStmt->execute([$fullName, $email, $passwordHash, $phoneValue]);
 
-    // Insert new customer
-    $sql = "INSERT INTO users
-            (full_name, email, password_hash, phone)
-            VALUES (?, ?, ?, ?)";
-
-    $stmt = $conn->prepare($sql);
-
-    $stmt->bind_param(
-        "ssss",
-        $fullName,
-        $email,
-        $hashedPassword,
-        $phone
-    );
-
-    $stmt->execute();
-    $stmt->close();
-
-    // Clear old form data
     unset(
-        $_SESSION["old_full_name"],
-        $_SESSION["old_email"],
-        $_SESSION["old_phone"]
+        $_SESSION['old_full_name'],
+        $_SESSION['old_phone']
     );
-
-    $_SESSION["success_msg"] =
-        "Registration successful! You can now login.";
-
-    header("Location: ../login.php");
+    $_SESSION['old_email'] = $email;
+    $_SESSION['success_msg'] = 'Registration successful! Please log in with your new account.';
+    header('Location: ../login.php');
     exit;
-
-} catch (mysqli_sql_exception $e) {
-
-    error_log($e->getMessage());
-
-    $_SESSION["error_msg"] =
-        "Registration failed. Please try again.";
-
-    header("Location: ../register.php");
+} catch (PDOException $e) {
+    if ($e->getCode() === '23000') {
+        $_SESSION['error_msg'] = 'This email address is already registered.';
+    } else {
+        error_log('Registration error: ' . $e->getMessage());
+        $_SESSION['error_msg'] = 'Registration failed due to a server error. Please try again.';
+    }
+    header('Location: ../register.php');
     exit;
 }
-
-?>

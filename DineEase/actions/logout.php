@@ -1,23 +1,29 @@
-
 <?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
+session_unset();
+
+if (ini_get('session.use_cookies')) {
+    $params = session_get_cookie_params();
+    setcookie(
+        session_name(),
+        '',
+        time() - 42000,
+        $params['path'],
+        $params['domain'],
+        $params['secure'],
+        $params['httponly']
+    );
+}
+
+session_destroy();
+
+// Start a fresh session solely to carry the logout flash message back to index.php.
 session_start();
-
-// Remove login-related session data
-unset(
-    $_SESSION["user_id"],
-    $_SESSION["full_name"],
-    $_SESSION["role"]
-);
-
-// Regenerate session ID
 session_regenerate_id(true);
+$_SESSION['success_msg'] = 'You have been logged out successfully.';
 
-// Display logout success message
-$_SESSION["success_msg"] = "You have been logged out successfully.";
-
-// Redirect to login page
-header("Location: ../login.php");
+header('Location: ../index.php');
 exit;
-
-?>

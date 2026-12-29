@@ -1,160 +1,117 @@
-
 <?php
-
 session_start();
 
-require_once "../config/db.php";
-
-date_default_timezone_set('Asia/Kuala_Lumpur');
-
-// Require login
-if (!isset($_SESSION['user_id'])) {
-    header("Location: ../login.php");
-    exit;
-}
-
-// Only accept POST requests
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header("Location: ../pickup_orders.php");
+    header('Location: ../index.php');
     exit;
 }
 
-// Identify user role
+if (!isset($_SESSION['user_id'])) {
+    $_SESSION['error_msg'] = 'Please log in to update an order.';
+    header('Location: ../login.php');
+    exit;
+}
+
+require_once __DIR__ . '/../config/db.php';
+
 $userId = (int) $_SESSION['user_id'];
-$isAdmin = strtolower(trim($_SESSION['role'] ?? '')) === 'admin';
+$isAdmin = strtolower($_SESSION['role'] ?? '') === 'admin';
 
-// Get submitted data
-$orderId = filter_input(INPUT_POST, 'order_id', FILTER_VALIDATE_INT);
+$redirectUrl = $isAdmin ? '../dashboard.php' : '../pickup_orders.php';
+if (!empty($_SERVER['HTTP_REFERER'])) {
+    $refererPath = parse_url($_SERVER['HTTP_REFERER'], PHP_URL_PATH);
+    $refererPage = $refererPath ? basename($refererPath) : '';
+    $allowedPages = $isAdmin ? ['dashboard.php', 'pickup_orders.php'] : ['pickup_orders.php'];
+    if (in_array($refererPage, $allowedPages, true)) {
+        $redirectUrl = '../' . $refererPage;
+    }
+}
 
-if (!$orderId || $orderId <= 0) {
-    $_SESSION['error_msg'] = "Invalid order ID.";
-    header("Location: ../pickup_orders.php");
+$allowedStatuses = ['Pending', 'Preparing', 'Ready', 'Completed', 'Cancelled'];
+$orderId = filter_var($_POST['order_id'] ?? null, FILTER_VALIDATE_INT);
+
+if ($orderId === false || $orderId <= 0) {
+    $_SESSION['error_msg'] = 'Invalid order ID.';
+    header("Location: {$redirectUrl}");
     exit;
 }
 
 try {
+    $orderStmt = $pdo->prepare(
+        'SELECT order_id, user_id, status
+         FROM orders
+         WHERE order_id = ?
+         LIMIT 1'
+    );
+    $orderStmt->execute([$orderId]);
+    $order = $orderStmt->fetch();
 
-    // Retrieve the selected order
-    $checkSql = "SELECT order_id, user_id, status
-                 FROM orders
-                 WHERE order_id = ?";
-
-    $checkStmt = $conn->prepare($checkSql);
-    $checkStmt->bind_param("i", $orderId);
-    $checkStmt->execute();
-
-    $result = $checkStmt->get_result();
-    $order = $result->fetch_assoc();
-
-    $checkStmt->close();
-
-    // Check whether order exists
     if (!$order) {
-        throw new Exception("Order not found.");
+        $_SESSION['error_msg'] = 'Order not found.';
+        header("Location: {$redirectUrl}");
+        exit;
     }
 
-    // Customers can only update their own orders
     if (!$isAdmin && (int) $order['user_id'] !== $userId) {
-        throw new Exception("You are not allowed to update this order.");
+        $_SESSION['error_msg'] = 'You do not have permission to update this order.';
+        header("Location: {$redirectUrl}");
+        exit;
     }
 
-    // =====================================
-    // ADMIN: UPDATE ORDER STATUS
-    // =====================================
-
-    if ($isAdmin) {
-
-        $newStatus = trim($_POST['status'] ?? '');
-
-        $allowedStatuses = [
-            'Pending',
-            'Preparing',
-            'Ready',
-            'Completed',
-            'Cancelled'
-        ];
-
-        if (!in_array($newStatus, $allowedStatuses, true)) {
-            throw new Exception("Invalid order status.");
+    if ($isAdmin && array_key_exists('status', $_POST)) {
+        $status = trim((string) $_POST['status']);
+        if (!in_array($status, $allowedStatuses, true)) {
+            $_SESSION['error_msg'] = 'Invalid order status selected.';
+            header("Location: {$redirectUrl}");
+            exit;
         }
 
-        $updateSql = "UPDATE orders
-                      SET status = ?
-                      WHERE order_id = ?";
+        $updateStmt = $pdo->prepare('UPDATE orders SET status = ? WHERE order_id = ?');
+        $updateStmt->execute([$status, $orderId]);
 
-        $updateStmt = $conn->prepare($updateSql);
-        $updateStmt->bind_param("si", $newStatus, $orderId);
-        $updateStmt->execute();
-
-        $updateStmt->close();
-
-        $_SESSION['success_msg'] =
-            "Order status updated successfully.";
-
+        $_SESSION['success_msg'] = "Order #{$orderId} status updated to {$status}.";
+        header("Location: {$redirectUrl}");
+        exit;
     }
 
-    // =====================================
-    // CUSTOMER: UPDATE PICKUP TIME
-    // =====================================
-
-    else {
-
-        $newPickupTime = trim($_POST['pickup_time'] ?? '');
-
-        $allowedTimes = [
-            '10:00', '10:30',
-            '11:00', '11:30',
-            '12:00', '12:30',
-            '13:00', '13:30',
-            '14:00', '14:30',
-            '15:00', '15:30',
-            '16:00', '16:30',
-            '17:00', '17:30',
-            '18:00'
-        ];
-
-        if (!in_array($newPickupTime, $allowedTimes, true)) {
-            throw new Exception("Please select a valid pickup time.");
+    if (array_key_exists('pickup_time', $_POST)) {
+        if (!$isAdmin && !in_array($order['status'], ['Pending', 'Preparing'], true)) {
+            $_SESSION['error_msg'] = 'Pickup time can only be changed for Pending or Preparing orders.';
+            header("Location: {$redirectUrl}");
+            exit;
         }
 
-        // Customers can only change time
-        // while the order is Pending or Preparing
-        if (!in_array($order['status'], ['Pending', 'Preparing'], true)) {
-            throw new Exception(
-                "Pickup time cannot be changed for this order."
-            );
+        $pickupTime = trim((string) $_POST['pickup_time']);
+        if (!preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/', $pickupTime)) {
+            $_SESSION['error_msg'] = 'Invalid pickup time format. Use HH:MM.';
+            header("Location: {$redirectUrl}");
+            exit;
         }
 
-        $updateSql = "UPDATE orders
-                      SET pickup_time = ?
-                      WHERE order_id = ?
-                      AND user_id = ?";
+        $normalizedTime = strlen($pickupTime) === 5 ? $pickupTime . ':00' : $pickupTime;
 
-        $updateStmt = $conn->prepare($updateSql);
+        if ($isAdmin) {
+            $updateStmt = $pdo->prepare('UPDATE orders SET pickup_time = ? WHERE order_id = ?');
+            $updateStmt->execute([$normalizedTime, $orderId]);
+        } else {
+            $updateStmt = $pdo->prepare('UPDATE orders SET pickup_time = ? WHERE order_id = ? AND user_id = ?');
+            $updateStmt->execute([$normalizedTime, $orderId, $userId]);
+        }
 
-        $updateStmt->bind_param(
-            "sii",
-            $newPickupTime,
-            $orderId,
-            $userId
-        );
-
-        $updateStmt->execute();
-        $updateStmt->close();
-
-        $_SESSION['success_msg'] =
-            "Pickup time updated successfully.";
+        $displayTime = substr($normalizedTime, 0, 5);
+        $_SESSION['success_msg'] = "Order #{$orderId} pickup time updated to {$displayTime}.";
+        header("Location: {$redirectUrl}");
+        exit;
     }
 
-} catch (Throwable $e) {
-
-    error_log("Order Update Error: " . $e->getMessage());
-
-    $_SESSION['error_msg'] = $e->getMessage();
+    $_SESSION['error_msg'] = $isAdmin
+        ? 'Please provide a status or pickup time to update.'
+        : 'Please provide a new pickup time to update.';
+    header("Location: {$redirectUrl}");
+    exit;
+} catch (PDOException $e) {
+    error_log('Order update error: ' . $e->getMessage());
+    $_SESSION['error_msg'] = 'Failed to update the order due to a server error. Please try again.';
+    header("Location: {$redirectUrl}");
+    exit;
 }
-
-// Return to orders page
-header("Location: ../pickup_orders.php");
-exit;
-
-?>

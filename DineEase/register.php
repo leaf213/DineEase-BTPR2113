@@ -352,8 +352,8 @@ $cartCount = isset($_SESSION['cart'])
                             class="form-control"
                             id="password"
                             name="password"
-                            placeholder="Create a password"
-                            minlength="8"
+                            placeholder="Create a password (min. 6 characters)"
+                            minlength="6"
                             required
                             autocomplete="new-password">
 
@@ -385,7 +385,7 @@ $cartCount = isset($_SESSION['cart'])
                             id="confirm_password"
                             name="confirm_password"
                             placeholder="Confirm your password"
-                            minlength="8"
+                            minlength="6"
                             required
                             autocomplete="new-password">
 

@@ -1,99 +1,64 @@
-
 <?php
-
 session_start();
 
-require_once "../config/db.php";
-
-// Only allow POST requests
-if ($_SERVER["REQUEST_METHOD"] !== "POST") {
-    header("Location: ../login.php");
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    header('Location: ../login.php');
     exit;
 }
 
-// Get form data
-$email = trim($_POST["email"] ?? "");
-$password = $_POST["password"] ?? "";
+require_once __DIR__ . '/../config/db.php';
 
-// Preserve email if login fails
-$_SESSION["old_email"] = $email;
+$email = strtolower(trim((string) ($_POST['email'] ?? '')));
+$password = (string) ($_POST['password'] ?? '');
 
-// Check empty fields
-if (empty($email) || empty($password)) {
-    $_SESSION["error_msg"] = "Please enter your email and password.";
-    header("Location: ../login.php");
+$_SESSION['old_email'] = $email;
+
+if ($email === '' || $password === '') {
+    $_SESSION['error_msg'] = 'Please enter both your email address and password.';
+    header('Location: ../login.php');
+    exit;
+}
+
+if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    $_SESSION['error_msg'] = 'Please enter a valid email address.';
+    header('Location: ../login.php');
     exit;
 }
 
 try {
-
-    // Find user by email
-    $sql = "SELECT user_id, full_name, email, password_hash, role
-            FROM users
-            WHERE email = ?
-            LIMIT 1";
-
-    $stmt = $conn->prepare($sql);
-    $stmt->bind_param("s", $email);
-    $stmt->execute();
-
-    $stmt->store_result();
-
-    // Check whether the account exists
-    if ($stmt->num_rows !== 1) {
-        $stmt->close();
-
-        $_SESSION["error_msg"] = "Invalid email or password.";
-        header("Location: ../login.php");
-        exit;
-    }
-
-    // Retrieve user information
-    $stmt->bind_result(
-        $userId,
-        $fullName,
-        $dbEmail,
-        $hashedPassword,
-        $role
+    $stmt = $pdo->prepare(
+        'SELECT user_id, full_name, email, password_hash, role
+         FROM users
+         WHERE email = ?
+         LIMIT 1'
     );
+    $stmt->execute([$email]);
+    $user = $stmt->fetch();
 
-    $stmt->fetch();
-    $stmt->close();
-
-    // Verify the password
-    if (!password_verify($password, $hashedPassword)) {
-        $_SESSION["error_msg"] = "Invalid email or password.";
-        header("Location: ../login.php");
+    if (!$user || !password_verify($password, $user['password_hash'])) {
+        $_SESSION['error_msg'] = 'Invalid email or password.';
+        header('Location: ../login.php');
         exit;
     }
 
-    // Regenerate session ID for security
     session_regenerate_id(true);
+    unset($_SESSION['old_email']);
 
-    // Store user information in session
-    $_SESSION["user_id"] = $userId;
-    $_SESSION["full_name"] = $fullName;
-    $_SESSION["role"] = $role;
+    $role = strtolower($user['role']);
+    $_SESSION['user_id'] = (int) $user['user_id'];
+    $_SESSION['full_name'] = $user['full_name'];
+    $_SESSION['role'] = $role;
+    $_SESSION['success_msg'] = 'Welcome back, ' . $user['full_name'] . '!';
 
-    // Clear old form data
-    unset($_SESSION["old_email"]);
-
-    // Redirect according to user role
-    if ($role === "admin") {
-        header("Location: ../dashboard.php");
+    if ($role === 'admin') {
+        header('Location: ../dashboard.php');
     } else {
-        header("Location: ../index.php");
+        header('Location: ../index.php');
     }
-
     exit;
-
-} catch (mysqli_sql_exception $e) {
-
-    error_log($e->getMessage());
-
-    $_SESSION["error_msg"] = "Login failed. Please try again.";
-    header("Location: ../login.php");
+} catch (PDOException $e) {
+    error_log('Login error: ' . $e->getMessage());
+    $_SESSION['error_msg'] = 'An unexpected error occurred during login. Please try again.';
+    header('Location: ../login.php');
     exit;
 }
-
-?>
