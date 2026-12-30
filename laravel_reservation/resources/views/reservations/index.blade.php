@@ -287,5 +287,28 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 });
+
+document.addEventListener('DOMContentLoaded', function () {
+    const deleteModal = document.getElementById('deleteReservationModal');
+    if (!deleteModal) return;
+
+    deleteModal.addEventListener('show.bs.modal', function (event) {
+        const button = event.relatedTarget;
+        if (!button) return;
+
+        const form = document.getElementById('deleteReservationForm');
+        const nameEl = document.getElementById('modalCustomerName');
+        const detailsEl = document.getElementById('modalReservationDetails');
+
+        const deleteUrl = button.getAttribute('data-delete-url') || '';
+        const reservationId = button.getAttribute('data-reservation-id') || '';
+        const customerName = button.getAttribute('data-customer-name') || '';
+        const slot = button.getAttribute('data-reservation-slot') || '';
+
+        if (form) form.setAttribute('action', deleteUrl);
+        if (nameEl) nameEl.textContent = customerName;
+        if (detailsEl) detailsEl.textContent = `Reservation #${reservationId} • ${slot}`;
+    });
+});
 </script>
 @endpush

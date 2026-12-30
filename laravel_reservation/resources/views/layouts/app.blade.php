@@ -1,28 +1,11 @@
 @php
-    $homeUrl = config('dineease.home_url', 'http://localhost/DineEase-BTPR2113/DineEase/index.php');
+    $homeUrl = config('dineease.home_url', 'http://localhost/DineEase-BTPR2113/index.php');
     $baseUrl = rtrim(preg_replace('#/index\.php$#i', '', $homeUrl), '/');
 
-    if (request()->has('logged_in')) {
-        session()->forget('php_is_admin');
-
-        if (request()->query('logged_in') == '1') {
-            session([
-                'php_logged_in' => true,
-                'php_full_name' => request()->query('name', 'Customer'),
-                'php_cart_count' => (int) request()->query('cart', 0),
-            ]);
-        } else {
-            session()->forget(['php_logged_in', 'php_full_name', 'php_cart_count']);
-        }
-    }
-    if (request()->routeIs('reservations.index', 'reservations.edit') || request()->query('from') === 'admin') {
-        session(['php_is_admin' => true]);
-    }
-
-    $isAdminSession = (bool) session('php_is_admin', false);
-    $isCustomerLoggedIn = (bool) session('php_logged_in', false);
-    $customerName = session('php_full_name', '');
-    $customerCartCount = (int) session('php_cart_count', 0);
+    $isAdminSession = (bool) ($isAdminSession ?? false);
+    $isCustomerLoggedIn = (bool) ($isCustomerLoggedIn ?? false);
+    $currentUserName = (string) ($currentUserName ?? '');
+    $customerCartCount = (int) ($customerCartCount ?? 0);
 @endphp
 
 <!DOCTYPE html>
@@ -464,43 +447,7 @@
             </button>
 
             <div class="collapse navbar-collapse" id="deNavbarContent">
-                @if (request()->routeIs('reservations.create') && !$isAdminSession)
-                    <ul class="navbar-nav mx-lg-auto align-items-lg-center gap-lg-3">
-                        <li class="nav-item">
-                            <a class="nav-link" href="{{ $homeUrl }}">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="{{ $baseUrl }}/menu.php">Menu</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link active fw-bold" href="{{ route('reservations.create') }}">Reservation</a>
-                        </li>
-
-                        @if ($isCustomerLoggedIn)
-                            <li class="nav-item">
-                                <a class="nav-link" href="{{ $baseUrl }}/pickup_orders.php">My Orders</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" href="{{ $baseUrl }}/cart.php">
-                                    <i class="bi bi-cart3"></i> Cart ({{ $customerCartCount }})
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <span class="nav-link">Hi, {{ $customerName }}</span>
-                            </li>
-                            <li class="nav-item">
-                                <a class="btn btn-outline-green btn-sm" href="{{ $baseUrl }}/actions/logout.php">Logout</a>
-                            </li>
-                        @else
-                            <li class="nav-item">
-                                <a class="nav-link" href="{{ $baseUrl }}/login.php">Login</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="btn btn-green btn-sm px-3" href="{{ $baseUrl }}/register.php">Sign Up</a>
-                            </li>
-                        @endif
-                    </ul>
-                @else
+                @if ($isAdminSession)
                     <ul class="navbar-nav mx-lg-auto align-items-lg-center gap-lg-3">
                         <li class="nav-item">
                             <a class="nav-link" href="{{ $homeUrl }}">Home</a>
@@ -518,10 +465,54 @@
                             <a class="nav-link active fw-bold" href="{{ route('reservations.index') }}">Reservations</a>
                         </li>
                         <li class="nav-item">
-                            <span class="nav-link">Hi, Admin</span>
+                            <span class="nav-link">Hi, {{ $currentUserName ?: 'Admin' }}</span>
                         </li>
                         <li class="nav-item">
                             <a class="btn btn-outline-green btn-sm" href="{{ $baseUrl }}/actions/logout.php">Logout</a>
+                        </li>
+                    </ul>
+                @elseif ($isCustomerLoggedIn)
+                    <ul class="navbar-nav mx-lg-auto align-items-lg-center gap-lg-3">
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ $homeUrl }}">Home</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ $baseUrl }}/menu.php">Menu</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link active fw-bold" href="{{ route('reservations.create') }}">Reservation</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ $baseUrl }}/pickup_orders.php">My Orders</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ $baseUrl }}/cart.php">
+                                <i class="bi bi-cart3"></i> Cart ({{ $customerCartCount }})
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <span class="nav-link">Hi, {{ $currentUserName ?: 'Customer' }}</span>
+                        </li>
+                        <li class="nav-item">
+                            <a class="btn btn-outline-green btn-sm" href="{{ $baseUrl }}/actions/logout.php">Logout</a>
+                        </li>
+                    </ul>
+                @else
+                    <ul class="navbar-nav mx-lg-auto align-items-lg-center gap-lg-3">
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ $homeUrl }}">Home</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ $baseUrl }}/menu.php">Menu</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link active fw-bold" href="{{ route('reservations.create') }}">Reservation</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ $baseUrl }}/login.php">Login</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="btn btn-green btn-sm px-3" href="{{ $baseUrl }}/register.php">Sign Up</a>
                         </li>
                     </ul>
                 @endif
@@ -580,10 +571,14 @@
 
                     <a href="{{ $homeUrl }}">Home</a>
                     <a href="{{ $baseUrl }}/menu.php">Menu</a>
-                    <a href="{{ route('reservations.create') }}">Reservation</a>
-
-                    @if ($isCustomerLoggedIn || $isAdminSession)
+                    @if ($isAdminSession)
+                        <a href="{{ route('reservations.index') }}">Reservations</a>
+                        <a href="{{ $baseUrl }}/pickup_orders.php">All Orders</a>
+                    @elseif ($isCustomerLoggedIn)
+                        <a href="{{ route('reservations.create') }}">Reservation</a>
                         <a href="{{ $baseUrl }}/pickup_orders.php">My Orders</a>
+                    @else
+                        <a href="{{ route('reservations.create') }}">Reservation</a>
                     @endif
 
                 </div>

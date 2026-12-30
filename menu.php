@@ -91,16 +91,7 @@ unset($_SESSION['success_msg']);
 
 $hostOnly = parse_url('http://' . ($_SERVER['HTTP_HOST'] ?? '127.0.0.1'), PHP_URL_HOST) ?: '127.0.0.1';
 $reservationHost = in_array($hostOnly, ['localhost', '127.0.0.1'], true) ? $hostOnly : 'localhost';
-$reservationBaseUrl = getenv('RESERVATION_CREATE_URL') ?: "http://{$reservationHost}:8000/reservations/create";
-if ($isLoggedIn && !$isAdmin) {
-    $reservationUrl = $reservationBaseUrl . '?' . http_build_query([
-        'logged_in' => 1,
-        'name' => $fullName,
-        'cart' => (int) $cartCount,
-    ]);
-} else {
-    $reservationUrl = $reservationBaseUrl . '?logged_in=0';
-}
+$reservationUrl = getenv('RESERVATION_CREATE_URL') ?: "http://{$reservationHost}:8000/reservations/create";
 $reservationAdminUrl = "http://{$reservationHost}:8000/reservations";
 
 ?>

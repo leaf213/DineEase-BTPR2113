@@ -19,16 +19,7 @@ unset($_SESSION['success_msg'], $_SESSION['error_msg']);
 
 $hostOnly = parse_url('http://' . ($_SERVER['HTTP_HOST'] ?? '127.0.0.1'), PHP_URL_HOST) ?: '127.0.0.1';
 $reservationHost = in_array($hostOnly, ['localhost', '127.0.0.1'], true) ? $hostOnly : 'localhost';
-$reservationBaseUrl = getenv('RESERVATION_CREATE_URL') ?: "http://{$reservationHost}:8000/reservations/create";
-if ($isLoggedIn && !$isAdmin) {
-    $reservationUrl = $reservationBaseUrl . '?' . http_build_query([
-        'logged_in' => 1,
-        'name' => $fullName,
-        'cart' => (int) $cartCount,
-    ]);
-} else {
-    $reservationUrl = $reservationBaseUrl . '?logged_in=0';
-}
+$reservationUrl = getenv('RESERVATION_CREATE_URL') ?: "http://{$reservationHost}:8000/reservations/create";
 $reservationAdminUrl = "http://{$reservationHost}:8000/reservations";
 
 $popularItems = [];
@@ -337,19 +328,21 @@ try {
 
 
     <?php if ($successMessage || $errorMessage): ?>
-        <div class="container mt-3">
-            <?php if ($successMessage): ?>
-                <div class="alert alert-success alert-dismissible fade show mb-0" role="alert">
-                    <?= htmlspecialchars($successMessage) ?>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>
-            <?php endif; ?>
-            <?php if ($errorMessage): ?>
-                <div class="alert alert-danger alert-dismissible fade show mb-0" role="alert">
-                    <?= htmlspecialchars($errorMessage) ?>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>
-            <?php endif; ?>
+        <div class="pt-3" style="background: var(--cream);">
+            <div class="container">
+                <?php if ($successMessage): ?>
+                    <div class="alert alert-success alert-dismissible fade show mb-0" role="alert">
+                        <?= htmlspecialchars($successMessage) ?>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                <?php endif; ?>
+                <?php if ($errorMessage): ?>
+                    <div class="alert alert-danger alert-dismissible fade show mb-0" role="alert">
+                        <?= htmlspecialchars($errorMessage) ?>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                <?php endif; ?>
+            </div>
         </div>
     <?php endif; ?>
 

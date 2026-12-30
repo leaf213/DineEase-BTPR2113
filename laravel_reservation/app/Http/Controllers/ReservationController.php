@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Reservation;
+use App\Support\PhpSessionReader;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -61,6 +62,13 @@ class ReservationController extends Controller
 
         $validated['status'] = $validated['status'] ?? 'Pending';
         $validated['reservation_time'] = $validated['reservation_time'] . ':00';
+
+        if (empty($validated['user_id'])) {
+            $phpSession = PhpSessionReader::read($request);
+            if ($phpSession['is_logged_in'] && $phpSession['user_id']) {
+                $validated['user_id'] = $phpSession['user_id'];
+            }
+        }
 
         $reservation = Reservation::create($validated);
 

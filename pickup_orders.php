@@ -22,16 +22,7 @@ $fullName = $_SESSION['full_name'] ?? '';
 
 $hostOnly = parse_url('http://' . ($_SERVER['HTTP_HOST'] ?? '127.0.0.1'), PHP_URL_HOST) ?: '127.0.0.1';
 $reservationHost = in_array($hostOnly, ['localhost', '127.0.0.1'], true) ? $hostOnly : 'localhost';
-$reservationBaseUrl = getenv('RESERVATION_CREATE_URL') ?: "http://{$reservationHost}:8000/reservations/create";
-if ($isLoggedIn && !$isAdmin) {
-    $reservationUrl = $reservationBaseUrl . '?' . http_build_query([
-        'logged_in' => 1,
-        'name' => $fullName,
-        'cart' => (int) $cartCount,
-    ]);
-} else {
-    $reservationUrl = $reservationBaseUrl . '?logged_in=0';
-}
+$reservationUrl = getenv('RESERVATION_CREATE_URL') ?: "http://{$reservationHost}:8000/reservations/create";
 
 $errorMessage = $_SESSION['error_msg'] ?? '';
 $successMessage = $_SESSION['success_msg'] ?? '';
@@ -134,7 +125,7 @@ try {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>My Orders | DineEase</title>
+    <title><?= $isAdmin ? 'Manage Orders' : 'My Orders' ?> | DineEase</title>
 
     <!-- Bootstrap 5 -->
     <link
@@ -1113,7 +1104,7 @@ try {
                 <?php if ($isLoggedIn): ?>
 
                     <a href="pickup_orders.php">
-                        My Orders
+                        <?= $isAdmin ? 'All Orders' : 'My Orders' ?>
                     </a>
 
                 <?php endif; ?>
@@ -1146,9 +1137,19 @@ try {
 
                 <?php endif; ?>
 
-                <a href="cart.php">
-                    Shopping Cart
-                </a>
+                <?php if ($isAdmin): ?>
+
+                    <a href="dashboard.php">
+                        Dashboard
+                    </a>
+
+                <?php else: ?>
+
+                    <a href="cart.php">
+                        Shopping Cart
+                    </a>
+
+                <?php endif; ?>
 
             </div>
 
