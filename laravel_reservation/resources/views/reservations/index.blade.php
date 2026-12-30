@@ -11,9 +11,6 @@
                     DineEase · Laravel 13 MVC Module
                 </div>
                 <h1 class="h2 fw-bold mb-2">Table Reservation Management</h1>
-                <p class="mb-0" style="opacity: 0.92;">
-                    View, book, update, and manage restaurant table reservations in real time — connected directly to the shared <code>dineease_db</code> database.
-                </p>
             </div>
             <div class="col-12 col-lg-4 text-lg-end">
                 <a href="{{ route('reservations.create') }}" class="btn btn-de-orange px-4 py-2">
@@ -102,7 +99,6 @@
                                style="border-radius: 0 12px 12px 0;"
                                placeholder="Search name, email, or phone...">
                     </div>
-                    <button type="submit" class="btn btn-de-olive px-3 flex-shrink-0">Search</button>
                     @if ($currentStatus || $currentSearch)
                         <a href="{{ route('reservations.index') }}" class="btn btn-outline-secondary rounded-pill px-3 flex-shrink-0 d-inline-flex align-items-center">
                             Reset
@@ -251,19 +247,45 @@
 
 @push('scripts')
 <script>
-    const deleteModal = document.getElementById('deleteReservationModal');
-    if (deleteModal) {
-        deleteModal.addEventListener('show.bs.modal', function (event) {
-            const button = event.relatedTarget;
-            const url = button.getAttribute('data-delete-url');
-            const id = button.getAttribute('data-reservation-id');
-            const name = button.getAttribute('data-customer-name');
-            const slot = button.getAttribute('data-reservation-slot');
+document.addEventListener('DOMContentLoaded', function () {
+    const searchInput = document.querySelector('input[name="search"]');
+    const tableBody = document.querySelector('.de-table tbody');
 
-            document.getElementById('deleteReservationForm').setAttribute('action', url);
-            document.getElementById('modalCustomerName').textContent = `Reservation #${id} — ${name}`;
-            document.getElementById('modalReservationDetails').textContent = `Scheduled for ${slot}`;
+    if (!searchInput || !tableBody) return;
+
+    const rows = Array.from(tableBody.querySelectorAll('tr'));
+
+    const emptyRow = document.createElement('tr');
+    emptyRow.id = 'liveSearchEmptyRow';
+    emptyRow.style.display = 'none';
+    emptyRow.innerHTML = `
+        <td colspan="7" class="text-center py-4 text-muted">
+            <i class="bi bi-search d-block fs-4 mb-1"></i>
+            No matching reservations found.
+        </td>
+    `;
+    tableBody.appendChild(emptyRow);
+
+    searchInput.addEventListener('input', function () {
+        const keyword = this.value.trim().toLowerCase();
+        let visibleCount = 0;
+
+        rows.forEach(row => {
+            const rowText = row.innerText.toLowerCase();
+            const isMatch = rowText.includes(keyword);
+            row.style.display = isMatch ? '' : 'none';
+            if (isMatch) visibleCount++;
+        });
+
+        emptyRow.style.display = visibleCount === 0 ? '' : 'none';
+    });
+
+    const searchForm = searchInput.closest('form');
+    if (searchForm) {
+        searchForm.addEventListener('submit', function (e) {
+            e.preventDefault();
         });
     }
+});
 </script>
 @endpush

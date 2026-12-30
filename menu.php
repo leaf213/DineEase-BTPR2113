@@ -45,6 +45,11 @@ try {
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_to_cart'])) {
 
+    if (!isset($_SESSION['user_id'])) {
+        header('Location: login.php');
+        exit;
+    }
+
     $itemId = (int) ($_POST['item_id'] ?? 0);
     $quantity = (int) ($_POST['quantity'] ?? 1);
 
@@ -74,6 +79,8 @@ $isLoggedIn = isset($_SESSION['user_id']);
 
 $fullName = $_SESSION['full_name'] ?? '';
 
+$isAdmin = $isLoggedIn && strtolower($_SESSION['role'] ?? '') === 'admin';
+
 $categories = empty($menuItems)
     ? ['All']
     : array_merge(['All'], array_values(array_unique(array_column($menuItems, 'category'))));
@@ -84,7 +91,17 @@ unset($_SESSION['success_msg']);
 
 $hostOnly = parse_url('http://' . ($_SERVER['HTTP_HOST'] ?? '127.0.0.1'), PHP_URL_HOST) ?: '127.0.0.1';
 $reservationHost = in_array($hostOnly, ['localhost', '127.0.0.1'], true) ? $hostOnly : 'localhost';
-$reservationUrl = getenv('RESERVATION_CREATE_URL') ?: "http://{$reservationHost}:8000/reservations/create";
+$reservationBaseUrl = getenv('RESERVATION_CREATE_URL') ?: "http://{$reservationHost}:8000/reservations/create";
+if ($isLoggedIn && !$isAdmin) {
+    $reservationUrl = $reservationBaseUrl . '?' . http_build_query([
+        'logged_in' => 1,
+        'name' => $fullName,
+        'cart' => (int) $cartCount,
+    ]);
+} else {
+    $reservationUrl = $reservationBaseUrl . '?logged_in=0';
+}
+$reservationAdminUrl = "http://{$reservationHost}:8000/reservations";
 
 ?>
 
@@ -278,6 +295,8 @@ $reservationUrl = getenv('RESERVATION_CREATE_URL') ?: "http://{$reservationHost}
             color: #4A6B3E;
             font-size: 19px;
             font-weight: 700;
+            user-select: none;
+            -webkit-user-select: none;
         }
 
         .quantity-control button:hover {
@@ -292,6 +311,17 @@ $reservationUrl = getenv('RESERVATION_CREATE_URL') ?: "http://{$reservationHost}
             text-align: center;
             outline: none;
             background: white;
+            user-select: none;
+            -webkit-user-select: none;
+            pointer-events: none;
+            cursor: default;
+            -moz-appearance: textfield;
+        }
+
+        .quantity-control input::-webkit-outer-spin-button,
+        .quantity-control input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
         }
 
 
@@ -403,48 +433,91 @@ $reservationUrl = getenv('RESERVATION_CREATE_URL') ?: "http://{$reservationHost}
 
             <ul class="navbar-nav mx-lg-auto align-items-lg-center gap-lg-3">
 
-                <li class="nav-item">
-                    <a class="nav-link" href="index.php">
-                        Home
-                    </a>
-                </li>
+                <?php if ($isAdmin): ?>
 
-                <li class="nav-item">
-                    <a class="nav-link active fw-bold" href="menu.php">
-                        Menu
-                    </a>
-                </li>
-
-                <li class="nav-item">
-                    <a
-                        class="nav-link"
-                        href="<?= htmlspecialchars($reservationUrl) ?>"
-                    >
-                        Reservation
-                    </a>
-                </li>
-
-                <?php if ($isLoggedIn): ?>
-
+                    <!-- HOME -->
                     <li class="nav-item">
-                        <a class="nav-link" href="pickup_orders.php">
-                            My Orders
+                        <a class="nav-link <?= basename($_SERVER['PHP_SELF']) === 'index.php' ? 'active fw-bold' : '' ?>" href="index.php">
+                            Home
                         </a>
                     </li>
 
+                    <!-- MENU -->
+                    <li class="nav-item">
+                        <a class="nav-link <?= basename($_SERVER['PHP_SELF']) === 'menu.php' ? 'active fw-bold' : '' ?>" href="menu.php">
+                            Menu
+                        </a>
+                    </li>
+
+                    <!-- DASHBOARD -->
+                    <li class="nav-item">
+                        <a class="nav-link <?= basename($_SERVER['PHP_SELF']) === 'dashboard.php' ? 'active fw-bold' : '' ?>" href="dashboard.php">
+                            Dashboard
+                        </a>
+                    </li>
+
+                    <!-- ALL ORDERS -->
+                    <li class="nav-item">
+                        <a class="nav-link <?= basename($_SERVER['PHP_SELF']) === 'pickup_orders.php' ? 'active fw-bold' : '' ?>" href="pickup_orders.php">
+                            All Orders
+                        </a>
+                    </li>
+
+                    <!-- RESERVATIONS (直达 Laravel 管理后台) -->
+                    <li class="nav-item">
+                        <a
+                            class="nav-link"
+                            href="<?= htmlspecialchars($reservationAdminUrl) ?>"
+                        >
+                            Reservations
+                        </a>
+                    </li>
+
+                <?php else: ?>
+
+                    <!-- HOME -->
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.php">
+                            Home
+                        </a>
+                    </li>
+
+                    <!-- MENU -->
+                    <li class="nav-item">
+                        <a class="nav-link active fw-bold" href="menu.php">
+                            Menu
+                        </a>
+                    </li>
+
+                    <!-- RESERVATION -->
+                    <li class="nav-item">
+                        <a
+                            class="nav-link"
+                            href="<?= htmlspecialchars($reservationUrl) ?>"
+                        >
+                            Reservation
+                        </a>
+                    </li>
+
+                    <!-- MY ORDERS & CART -->
+                    <?php if ($isLoggedIn): ?>
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="pickup_orders.php">
+                                My Orders
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="cart.php">
+                                <i class="bi bi-cart3"></i>
+                                Cart (<?= (int) $cartCount ?>)
+                            </a>
+                        </li>
+
+                    <?php endif; ?>
+
                 <?php endif; ?>
-
-
-                <!-- CART -->
-                <li class="nav-item">
-
-                    <a class="nav-link" href="<?= $isLoggedIn ? 'cart.php' : 'login.php' ?>">
-                        <i class="bi bi-cart3"></i>
-                        Cart (<?= (int) $cartCount ?>)
-                    </a>
-
-                </li>
-
 
                 <!-- ACCOUNT -->
                 <?php if ($isLoggedIn): ?>
@@ -543,6 +616,37 @@ $reservationUrl = getenv('RESERVATION_CREATE_URL') ?: "http://{$reservationHost}
 
         <?php endif; ?>
 
+        <?php if (!$isAdmin): ?>
+            <div class="alert border-0 rounded-4 shadow-sm mb-4 p-3 p-md-4 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3"
+                 style="background: #EEF3EB; border-left: 5px solid #4A6B3E !important; color: #2C3527;">
+                <div class="d-flex align-items-start gap-3">
+                    <i class="bi bi-bag-check-fill fs-3 flex-shrink-0" style="color: #4A6B3E;"></i>
+                    <div>
+                        <div class="fw-bold mb-1">
+                            Self-Pickup Orders Only
+                            <?php if (!$isLoggedIn): ?>
+                                <span class="badge rounded-pill ms-1" style="background: #F38C2C;">Login Required</span>
+                            <?php endif; ?>
+                        </div>
+                        <div class="small" style="color: #4F5D4A;">
+                            All online menu orders are for <strong>Self-Pickup</strong> only (login required to place an order).
+                            Planning to <strong>Dine-In</strong>? Please book a table via Reservation instead.
+                        </div>
+                    </div>
+                </div>
+                <div class="d-flex gap-2 flex-shrink-0">
+                    <?php if (!$isLoggedIn): ?>
+                        <a href="login.php" class="btn btn-sm fw-semibold px-3 rounded-pill" style="background: #4A6B3E; color: #fff;">
+                            Login
+                        </a>
+                    <?php endif; ?>
+                    <a href="<?= htmlspecialchars($reservationUrl) ?>" class="btn btn-sm fw-semibold px-3 rounded-pill" style="background: #F38C2C; color: #fff;">
+                        <i class="bi bi-calendar-check me-1"></i>Dine-In Reservation
+                    </a>
+                </div>
+            </div>
+        <?php endif; ?>
+
 
         <!-- SEARCH BAR -->
         <div class="menu-search">
@@ -623,59 +727,70 @@ $reservationUrl = getenv('RESERVATION_CREATE_URL') ?: "http://{$reservationHost}
 
                             </div>
 
+                            <?php if ($isLoggedIn && !$isAdmin): ?>
+                                <!-- ADD TO CART FORM  -->
+                                <form method="POST" action="menu.php">
 
-                            <!-- ADD TO CART FORM -->
-                            <form method="POST" action="menu.php">
+                                    <input
+                                        type="hidden"
+                                        name="item_id"
+                                        value="<?= $id ?>"
+                                    >
 
-                                <input
-                                    type="hidden"
-                                    name="item_id"
-                                    value="<?= $id ?>"
-                                >
+                                    <div class="d-flex gap-2 align-items-center">
 
-                                <div class="d-flex gap-2 align-items-center">
+                                        <!-- QUANTITY -->
+                                        <div class="quantity-control">
 
-                                    <!-- QUANTITY -->
-                                    <div class="quantity-control">
+                                            <button
+                                                type="button"
+                                                onclick="changeQuantity(this, -1)"
+                                            >
+                                                −
+                                            </button>
 
+                                            <input
+                                                type="number"
+                                                name="quantity"
+                                                value="1"
+                                                min="1"
+                                                max="20"
+                                                readonly
+                                            >
+
+                                            <button
+                                                type="button"
+                                                onclick="changeQuantity(this, 1)"
+                                            >
+                                                +
+                                            </button>
+
+                                        </div>
+
+
+                                        <!-- ADD TO CART -->
                                         <button
-                                            type="button"
-                                            onclick="changeQuantity(this, -1)"
+                                            type="submit"
+                                            name="add_to_cart"
+                                            class="add-cart-btn flex-grow-1"
                                         >
-                                            −
-                                        </button>
-
-                                        <input
-                                            type="number"
-                                            name="quantity"
-                                            value="1"
-                                            min="1"
-                                            max="20"
-                                            readonly
-                                        >
-
-                                        <button
-                                            type="button"
-                                            onclick="changeQuantity(this, 1)"
-                                        >
-                                            +
+                                            + Add to Cart
                                         </button>
 
                                     </div>
 
+                                </form>
 
-                                    <!-- ADD TO CART -->
-                                    <button
-                                        type="submit"
-                                        name="add_to_cart"
-                                        class="add-cart-btn flex-grow-1"
-                                    >
-                                        + Add to Cart
-                                    </button>
+                            <?php elseif (!$isLoggedIn): ?>
+                                <!-- Login to Order -->
+                                <a
+                                    href="login.php"
+                                    class="add-cart-btn d-block text-center text-decoration-none w-100"
+                                >
+                                    <i class="bi bi-lock-fill me-1"></i> Login to Order
+                                </a>
 
-                                </div>
-
-                            </form>
+                            <?php endif; ?>
 
                         </div>
 
@@ -770,6 +885,12 @@ $reservationUrl = getenv('RESERVATION_CREATE_URL') ?: "http://{$reservationHost}
 
                 <?php if ($isLoggedIn): ?>
 
+                    <?php if (!$isAdmin): ?>
+                        <a href="cart.php">
+                            Shopping Cart
+                        </a>
+                    <?php endif; ?>
+
                     <a href="actions/logout.php">
                         Logout
                     </a>
@@ -785,10 +906,6 @@ $reservationUrl = getenv('RESERVATION_CREATE_URL') ?: "http://{$reservationHost}
                     </a>
 
                 <?php endif; ?>
-
-                <a href="<?= $isLoggedIn ? 'cart.php' : 'login.php' ?>">
-                    Shopping Cart
-                </a>
 
             </div>
 

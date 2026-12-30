@@ -16,10 +16,19 @@ $email = $_SESSION['old_email'] ?? '';
 
 unset($_SESSION['old_email']);
 
+$rememberedEmail = $_COOKIE['dineease_remember_email'] ?? '';
+if ($email === '' && $rememberedEmail !== '') {
+    $email = $rememberedEmail;
+}
+$rememberChecked = ($rememberedEmail !== '');
+
 $cartCount = isset($_SESSION['cart'])
     ? array_sum($_SESSION['cart'])
     : 0;
 
+    $hostOnly = parse_url('http://' . ($_SERVER['HTTP_HOST'] ?? '127.0.0.1'), PHP_URL_HOST) ?: '127.0.0.1';
+    $reservationHost = in_array($hostOnly, ['localhost', '127.0.0.1'], true) ? $hostOnly : 'localhost';
+    $reservationUrl = getenv('RESERVATION_CREATE_URL') ?: "http://{$reservationHost}:8000/reservations/create";
 ?>
 
 <!DOCTYPE html>
@@ -389,7 +398,8 @@ $cartCount = isset($_SESSION['cart'])
                             type="checkbox"
                             name="remember_me"
                             id="remember_me"
-                            value="1">
+                            value="1"
+                            <?= $rememberChecked ? 'checked' : '' ?>>
 
                         <label
                             class="form-check-label small"
@@ -438,15 +448,61 @@ $cartCount = isset($_SESSION['cart'])
          FOOTER
     ======================================== -->
 
-    <footer class="text-center py-4 bg-white border-top">
+    <footer class="footer">
 
-        <p class="mb-1 fw-bold" style="color: #4A6B3E;">
-            DineEase
-        </p>
+        <div class="container">
 
-        <small class="text-muted">
-            © <?= date('Y') ?> DineEase. All rights reserved.
-        </small>
+            <div class="row g-4">
+
+                <!-- BRAND -->
+                <div class="col-md-6">
+
+                    <a href="index.php" class="footer-brand">
+                        DineEase
+                    </a>
+
+                    <p>
+                        Fresh food, easy ordering and convenient
+                        pickup — all in one place.
+                    </p>
+
+                </div>
+
+
+                <!-- QUICK LINKS -->
+                <div class="col-md-3">
+
+                    <h6>Quick Links</h6>
+
+                    <a href="index.php">Home</a>
+                    <a href="menu.php">Menu</a>
+
+                    <a href="<?= htmlspecialchars($reservationUrl) ?>">
+                        Reservation
+                    </a>
+
+                </div>
+
+
+                <!-- ACCOUNT -->
+                <div class="col-md-3">
+
+                    <h6>Account</h6>
+
+                    <a href="login.php">Login</a>
+                    <a href="register.php">Register</a>
+
+                </div>
+
+            </div>
+
+            <hr>
+
+            <div class="footer-bottom">
+                © <?= date('Y') ?> DineEase. All Rights Reserved.
+            </div>
+
+        </div>
 
     </footer>
 

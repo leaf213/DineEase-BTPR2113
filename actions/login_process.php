@@ -50,6 +50,44 @@ try {
     $_SESSION['role'] = $role;
     $_SESSION['success_msg'] = 'Welcome back, ' . $user['full_name'] . '!';
 
+    $rememberMe = !empty($_POST['remember_me']);
+    $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || (($_SERVER['SERVER_PORT'] ?? '') === '443');
+
+    if ($rememberMe) {
+        $lifetime = 86400 * 30; // 30 天
+
+        setcookie('dineease_remember_email', $email, [
+            'expires' => time() + $lifetime,
+            'path' => '/',
+            'httponly' => true,
+            'secure' => $isHttps,
+            'samesite' => 'Lax',
+        ]);
+
+        $cookieParams = session_get_cookie_params();
+        setcookie(
+            session_name(),
+            session_id(),
+            [
+                'expires' => time() + $lifetime,
+                'path' => $cookieParams['path'] ?: '/',
+                'domain' => $cookieParams['domain'] ?: '',
+                'secure' => $isHttps,
+                'httponly' => true,
+                'samesite' => 'Lax',
+            ]
+        );
+    } else {
+        setcookie('dineease_remember_email', '', [
+            'expires' => time() - 3600,
+            'path' => '/',
+            'httponly' => true,
+            'secure' => $isHttps,
+            'samesite' => 'Lax',
+        ]);
+    }
+
     if ($role === 'admin') {
         header('Location: ../dashboard.php');
     } else {

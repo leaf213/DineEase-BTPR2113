@@ -64,6 +64,9 @@ class ReservationController extends Controller
 
         $reservation = Reservation::create($validated);
 
+        $formattedDate = date('d M Y', strtotime((string) $reservation->reservation_date));
+        $formattedTime = date('g:i A', strtotime((string) $reservation->reservation_time));
+
         return redirect()
             ->route('reservations.index')
             ->with(

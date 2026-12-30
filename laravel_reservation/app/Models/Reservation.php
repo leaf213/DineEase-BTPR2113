@@ -73,7 +73,7 @@ class Reservation extends Model
         return [
             'user_id' => ['nullable', 'integer', 'exists:users,user_id'],
             'customer_name' => ['required', 'string', 'min:2', 'max:100'],
-            'customer_email' => ['required', 'email', 'max:100'],
+            'customer_email' => ['required', 'email:rfc,filter', 'max:100'],
             'customer_phone' => ['required', 'string', 'regex:/^[0-9+\-\s()]{7,20}$/', 'max:20'],
             'reservation_date' => $dateRules,
             'reservation_time' => ['required', 'date_format:H:i'],

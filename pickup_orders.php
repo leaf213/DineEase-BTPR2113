@@ -22,12 +22,22 @@ $fullName = $_SESSION['full_name'] ?? '';
 
 $hostOnly = parse_url('http://' . ($_SERVER['HTTP_HOST'] ?? '127.0.0.1'), PHP_URL_HOST) ?: '127.0.0.1';
 $reservationHost = in_array($hostOnly, ['localhost', '127.0.0.1'], true) ? $hostOnly : 'localhost';
-$reservationUrl = getenv('RESERVATION_CREATE_URL') ?: "http://{$reservationHost}:8000/reservations/create";
+$reservationBaseUrl = getenv('RESERVATION_CREATE_URL') ?: "http://{$reservationHost}:8000/reservations/create";
+if ($isLoggedIn && !$isAdmin) {
+    $reservationUrl = $reservationBaseUrl . '?' . http_build_query([
+        'logged_in' => 1,
+        'name' => $fullName,
+        'cart' => (int) $cartCount,
+    ]);
+} else {
+    $reservationUrl = $reservationBaseUrl . '?logged_in=0';
+}
 
 $errorMessage = $_SESSION['error_msg'] ?? '';
 $successMessage = $_SESSION['success_msg'] ?? '';
+$newPickupNumber = $_SESSION['new_pickup_number'] ?? '';
 
-unset($_SESSION['error_msg'], $_SESSION['success_msg']);
+unset($_SESSION['error_msg'], $_SESSION['success_msg'], $_SESSION['new_pickup_number']);
 
 $orders = [];
 
@@ -81,6 +91,37 @@ try {
     if ($errorMessage === '') {
         $errorMessage = 'Unable to load orders right now. Please try again.';
     }
+}
+
+$reservations = [];
+$reservationAdminUrl = "http://{$reservationHost}:8000/reservations";
+
+try {
+    if ($isAdmin) {
+        $resStmt = $pdo->query(
+            'SELECT reservation_id, customer_name, customer_email, customer_phone,
+                    reservation_date, reservation_time, guest_count, special_requests, status
+             FROM reservations
+             ORDER BY reservation_date DESC, reservation_time DESC, reservation_id DESC'
+        );
+        $reservations = $resStmt->fetchAll();
+    } else {
+        $userStmt = $pdo->prepare('SELECT email FROM users WHERE user_id = ? LIMIT 1');
+        $userStmt->execute([$userId]);
+        $userEmail = (string) ($userStmt->fetchColumn() ?: '');
+
+        $resStmt = $pdo->prepare(
+            'SELECT reservation_id, customer_name, customer_email, customer_phone,
+                    reservation_date, reservation_time, guest_count, special_requests, status
+             FROM reservations
+             WHERE user_id = ? OR (customer_email <> "" AND LOWER(customer_email) = LOWER(?))
+             ORDER BY reservation_date DESC, reservation_time DESC, reservation_id DESC'
+        );
+        $resStmt->execute([$userId, $userEmail]);
+        $reservations = $resStmt->fetchAll();
+    }
+} catch (PDOException $e) {
+    error_log('Reservations fetch error: ' . $e->getMessage());
 }
 
 ?>
@@ -235,10 +276,11 @@ try {
             padding: 65px 20px;
         }
 
-        .empty-orders i {
+        .empty-orders > i {
+            display: block;
             font-size: 65px;
             color: #C8D2C1;
-            margin-bottom: 22px;
+            margin-bottom: 18px;
         }
 
         .empty-orders h4 {
@@ -252,13 +294,16 @@ try {
         }
 
         .browse-btn {
-            display: inline-block;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
             background: #F38C2C;
             color: #FFFFFF;
-            padding: 12px 28px;
-            border-radius: 8px;
+            padding: 11px 26px;
+            border-radius: 999px;
             text-decoration: none;
             font-weight: 700;
+            font-size: 15px;
             transition: 0.3s;
         }
 
@@ -393,6 +438,73 @@ try {
                 font-size: 0.65rem;
             }
 
+            .order-card input[type="time"] {
+                max-width: 100%;
+            }
+
+        }
+
+        html,
+        body {
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+
+        .order-card,
+        .order-info,
+        .order-item-row span {
+            min-width: 0;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+
+        .order-meta-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-top: 10px;
+        }
+
+        .order-meta-item {
+            display: flex;
+            flex-direction: column;
+            padding: 6px 10px;
+            background: #FAF8F5;
+            border-left: 3px solid #4A6B3E;
+            border-radius: 6px;
+            font-size: 13.5px;
+            color: #4A5246;
+        }
+
+        .order-meta-label {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #4A6B3E;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        .order-item-row {
+            display: flex;
+            flex-direction: column; 
+            align-items: flex-start;
+            gap: 2px;
+            padding: 8px 0;
+            border-bottom: 1px dashed #ECECE6;
+        }
+
+        .order-item-row:last-child {
+            border-bottom: none;
+        }
+
+        .order-actions-vertical {
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 12px;
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px solid #EEEEEE;
         }
 
     </style>
@@ -453,69 +565,94 @@ try {
 
             <ul class="navbar-nav mx-lg-auto align-items-lg-center gap-lg-3">
 
-                <!-- HOME -->
-                <li class="nav-item">
+                <?php if ($isAdmin): ?>
 
-                    <a class="nav-link" href="index.php">
-                        Home
-                    </a>
+                    <!-- HOME -->
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.php">
+                            Home
+                        </a>
+                    </li>
 
-                </li>
+                    <!-- MENU -->
+                    <li class="nav-item">
+                        <a class="nav-link" href="menu.php">
+                            Menu
+                        </a>
+                    </li>
 
+                    <!-- DASHBOARD -->
+                    <li class="nav-item">
+                        <a class="nav-link" href="dashboard.php">
+                            Dashboard
+                        </a>
+                    </li>
 
-                <!-- MENU -->
-                <li class="nav-item">
+                    <!-- ALL ORDERS -->
+                    <li class="nav-item">
+                        <a class="nav-link active fw-bold" href="pickup_orders.php">
+                            All Orders
+                        </a>
+                    </li>
 
-                    <a class="nav-link" href="menu.php">
-                        Menu
-                    </a>
+                    <!-- RESERVATIONS -->
+                    <li class="nav-item">
+                        <a
+                            class="nav-link"
+                            href="<?= htmlspecialchars($reservationAdminUrl ?? "http://{$reservationHost}:8000/reservations") ?>"
+                        >
+                            Reservations
+                        </a>
+                    </li>
 
-                </li>
+                <?php else: ?>
 
+                    <!-- HOME -->
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.php">
+                            Home
+                        </a>
+                    </li>
 
-                <!-- RESERVATION -->
-                <li class="nav-item">
+                    <!-- MENU -->
+                    <li class="nav-item">
+                        <a class="nav-link" href="menu.php">
+                            Menu
+                        </a>
+                    </li>
 
-                    <a
-                        class="nav-link"
-                        href="<?= htmlspecialchars($reservationUrl) ?>"
-                    >
-                        Reservation
-                    </a>
-
-                </li>
-
-
-                <!-- MY ORDERS -->
-                <?php if ($isLoggedIn): ?>
-
+                    <!-- RESERVATION -->
                     <li class="nav-item">
 
+                        <a
+                            class="nav-link"
+                            href="<?= htmlspecialchars($reservationUrl) ?>"
+                        >
+                            Reservation
+                        </a>
+
+                    </li>
+
+
+                    <!-- MY ORDERS -->
+                    <li class="nav-item">
                         <a
                             class="nav-link active fw-bold"
                             href="pickup_orders.php"
                         >
                             My Orders
                         </a>
+                    </li>
 
+                    <!-- CART -->
+                    <li class="nav-item">
+                        <a class="nav-link" href="cart.php">
+                            <i class="bi bi-cart3"></i>
+                            Cart (<?= (int) $cartCount ?>)
+                        </a>
                     </li>
 
                 <?php endif; ?>
-
-
-                <!-- CART -->
-                <li class="nav-item">
-
-                    <a class="nav-link" href="cart.php">
-
-                        <i class="bi bi-cart3"></i>
-
-                        Cart (<?= (int) $cartCount ?>)
-
-                    </a>
-
-                </li>
-
 
                 <!-- ACCOUNT -->
                 <?php if ($isLoggedIn): ?>
@@ -585,11 +722,13 @@ try {
     <div class="container">
 
         <h1>
-            My Orders
+            <?= $isAdmin ? 'Manage Orders' : 'My Orders' ?>
         </h1>
 
         <p class="mt-2">
-            Track your food orders and collection status.
+            <?= $isAdmin
+                ? 'View and manage all customer food orders and table reservations.'
+                : 'Track your food orders and collection status.' ?>
         </p>
 
     </div>
@@ -644,6 +783,22 @@ try {
 
             <?php endif; ?>
 
+            <?php if ($newPickupNumber !== '' && !$isAdmin): ?>
+
+                <div class="p-4 rounded-4 text-center mb-4"
+                     style="background: linear-gradient(135deg, #4A6B3E 0%, #39552F 100%); color: #FFFFFF;">
+                    <div class="small text-uppercase fw-semibold" style="letter-spacing: 0.08em; opacity: 0.85;">
+                        Self-Pickup Order Confirmed
+                    </div>
+                    <div class="display-6 fw-bold my-1" style="color: #FFF3D6; letter-spacing: 0.06em;">
+                        <?= htmlspecialchars($newPickupNumber) ?>
+                    </div>
+                    <div class="small" style="opacity: 0.92;">
+                        This order is for <strong>Self-Pickup</strong> only. Please present your pickup number at the counter.
+                    </div>
+                </div>
+
+            <?php endif; ?>
 
             <?php if (empty($orders)): ?>
 
@@ -698,41 +853,41 @@ try {
 
                     <div class="order-card">
 
-                        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+                        <div class="d-flex justify-content-between align-items-start gap-2">
 
-                            <!-- ORDER INFORMATION -->
-                            <div>
-                                <div class="order-number">
-                                    Order #<?= $orderId ?>
+                            <div class="order-number d-flex align-items-center flex-wrap gap-2">
+                                <span>Order #<?= $orderId ?></span>
+                                <span class="badge rounded-pill px-3 py-1" style="background: #FEF2E6; color: #B45C0A; font-size: 0.8rem;">
+                                    Pickup No: <?= htmlspecialchars(sprintf('PK-%04d', $orderId)) ?>
+                                </span>
+                            </div>
+                            <span class="status-badge <?= $statusClass ?>"><?= htmlspecialchars($statusRaw) ?></span>
+                        </div>
+
+                        <div class="order-meta-list">
+                            <?php if ($isAdmin && !empty($order['full_name'])): ?>
+                                <div class="order-meta-item">
+                                    <span class="order-meta-label">Customer</span>
+                                    <span><strong><?= htmlspecialchars($order['full_name']) ?></strong> (<?= htmlspecialchars($order['email'] ?? '') ?>)</span>
                                 </div>
+                            <?php endif; ?>
 
-                                <?php if ($isAdmin && !empty($order['full_name'])): ?>
-                                    <div class="order-info mt-1">
-                                        Customer: <strong><?= htmlspecialchars($order['full_name']) ?></strong>
-                                        (<?= htmlspecialchars($order['email'] ?? '') ?>)
-                                    </div>
-                                <?php endif; ?>
-
-                                <div class="order-info mt-2">
-                                    Pickup Date: <?= htmlspecialchars($order['pickup_date']) ?>
-                                </div>
-
-                                <div class="order-info">
-                                    Collection Time: <?= htmlspecialchars($pickupTimeDisplay) ?>
-                                </div>
-
-                                <?php if (!empty($order['special_notes'])): ?>
-                                    <div class="order-info mt-1">
-                                        Notes: <?= htmlspecialchars($order['special_notes']) ?>
-                                    </div>
-                                <?php endif; ?>
+                            <div class="order-meta-item">
+                                <span class="order-meta-label">Pickup Date</span>
+                                <span><?= htmlspecialchars($order['pickup_date']) ?></span>
                             </div>
 
-                            <!-- ORDER STATUS -->
-                            <span class="status-badge <?= $statusClass ?>">
-                                <?= htmlspecialchars($statusRaw) ?>
-                            </span>
+                            <div class="order-meta-item">
+                                <span class="order-meta-label">Collection Time</span>
+                                <span><?= htmlspecialchars($pickupTimeDisplay) ?></span>
+                            </div>
 
+                            <?php if (!empty($order['special_notes'])): ?>
+                                <div class="order-meta-item">
+                                    <span class="order-meta-label">Notes</span>
+                                    <span><?= htmlspecialchars($order['special_notes']) ?></span>
+                                </div>
+                            <?php endif; ?>
                         </div>
 
                         <!-- ORDER ITEMS -->
@@ -762,50 +917,142 @@ try {
 
                         <!-- ORDER ACTIONS: UPDATE PICKUP TIME & DELETE MODAL -->
                         <?php if ($canUpdateTime || $canDeleteOrder): ?>
-                            <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mt-3 pt-3 border-top">
-
+                            <div class="order-actions-vertical">
                                 <?php if ($canUpdateTime): ?>
-                                    <form method="POST" action="actions/order_update.php" class="d-flex flex-wrap align-items-end gap-2">
+                                    <form method="POST" action="actions/order_update.php" class="d-flex flex-column gap-2">
                                         <input type="hidden" name="order_id" value="<?= $orderId ?>">
-                                        <div>
-                                            <label class="form-label small mb-1 fw-semibold" for="pickup_time_<?= $orderId ?>">
-                                                Update Pickup Time
-                                            </label>
+                                        <label class="form-label small mb-0 fw-semibold" for="pickup_time_<?= $orderId ?>">
+                                            Update Pickup Time
+                                        </label>
+                                        <div class="d-flex flex-wrap gap-2">
                                             <input
                                                 type="time"
                                                 id="pickup_time_<?= $orderId ?>"
                                                 name="pickup_time"
                                                 class="form-control form-control-sm"
+                                                style="max-width: 180px;"
                                                 value="<?= htmlspecialchars($pickupTimeValue) ?>"
                                                 required
                                             >
+                                            <button type="submit" class="btn btn-sm" style="background:#4A6B3E;color:#fff;font-weight:600;">
+                                                <i class="bi bi-clock-history me-1"></i>Update Time
+                                            </button>
                                         </div>
-                                        <button type="submit" class="btn btn-sm" style="background:#4A6B3E;color:#fff;font-weight:600;">
-                                            <i class="bi bi-clock-history me-1"></i>Update Time
-                                        </button>
                                     </form>
-                                <?php else: ?>
-                                    <span class="small text-muted">
-                                        Pickup time cannot be changed for <?= htmlspecialchars($statusRaw) ?> orders.
-                                    </span>
                                 <?php endif; ?>
 
                                 <?php if ($canDeleteOrder): ?>
-                                    <button
-                                        type="button"
-                                        class="btn btn-sm btn-outline-danger"
-                                        data-bs-toggle="modal"
-                                        data-bs-target="#deleteOrderModal"
-                                        data-order-id="<?= $orderId ?>"
-                                        data-order-summary="Order #<?= $orderId ?> (<?= htmlspecialchars($order['pickup_date']) ?> at <?= htmlspecialchars($pickupTimeDisplay) ?> — RM <?= number_format((float) $order['total_amount'], 2) ?>)"
-                                    >
-                                        <i class="bi bi-trash3 me-1"></i>Cancel / Delete Order
-                                    </button>
+                                    <div>
+                                        <button
+                                            type="button"
+                                            class="btn btn-sm btn-outline-danger"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#deleteOrderModal"
+                                            data-order-id="<?= $orderId ?>"
+                                            data-order-summary="Order #<?= $orderId ?> (<?= htmlspecialchars($order['pickup_date']) ?> at <?= htmlspecialchars($pickupTimeDisplay) ?> — RM <?= number_format((float) $order['total_amount'], 2) ?>)"
+                                        >
+                                            <i class="bi bi-trash3 me-1"></i>Cancel / Delete Order
+                                        </button>
+                                    </div>
                                 <?php endif; ?>
-
                             </div>
                         <?php endif; ?>
 
+                    </div>
+
+                <?php endforeach; ?>
+
+            <?php endif; ?>
+
+        </div>
+
+        <div class="orders-container mt-4">
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+                <h5 class="section-title mb-0">
+                    <i
+                        class="bi bi-calendar-check me-2"
+                        style="color: #4A6B3E;"
+                    ></i>
+                    <?= $isAdmin ? 'All Table Reservations' : 'My Table Reservations' ?>
+                </h5>
+
+                <?php if ($isAdmin): ?>
+                    <a
+                        href="<?= htmlspecialchars($reservationAdminUrl) ?>"
+                        class="btn btn-sm"
+                        style="background:#4A6B3E;color:#fff;font-weight:600;"
+                    >
+                        <i class="bi bi-sliders me-1"></i>Manage Reservations (Admin)
+                    </a>
+                <?php else: ?>
+                    <a
+                        href="<?= htmlspecialchars($reservationUrl) ?>"
+                        class="btn btn-sm"
+                        style="background:#F38C2C;color:#fff;font-weight:600;"
+                    >
+                        <i class="bi bi-plus-circle me-1"></i>Book a Table
+                    </a>
+                <?php endif; ?>
+            </div>
+
+            <?php if (empty($reservations)): ?>
+
+                <div class="empty-orders py-4">
+                    <i class="bi bi-calendar-x"></i>
+                    <h4>No Table Reservations Yet</h4>
+                    <p>
+                        Book a table using your account email and your reservation will appear here.
+                    </p>
+                    <a href="<?= htmlspecialchars($reservationUrl) ?>" class="browse-btn">
+                        Reserve a Table
+                        <i class="bi bi-arrow-right ms-2"></i>
+                    </a>
+                </div>
+
+            <?php else: ?>
+
+                <?php foreach ($reservations as $res): ?>
+                    <?php
+                    $resId = (int) $res['reservation_id'];
+                    $resStatusRaw = $res['status'];
+                    $resStatusClass = match (strtolower($resStatusRaw)) {
+                        'pending' => 'status-pending',
+                        'confirmed' => 'status-confirmed',
+                        'cancelled' => 'status-cancelled',
+                        default => 'status-collected',
+                    };
+                    $resTimeDisplay = date('g:i A', strtotime($res['reservation_time']));
+                    ?>
+
+                    <div class="order-card">
+                        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+                            <div>
+                                <div class="order-number">
+                                    Reservation #<?= $resId ?>
+                                </div>
+
+                                <div class="order-info mt-2">
+                                    Guest: <strong><?= htmlspecialchars($res['customer_name']) ?></strong>
+                                    (<?= htmlspecialchars($res['customer_email']) ?> · <?= htmlspecialchars($res['customer_phone']) ?>)
+                                </div>
+
+                                <div class="order-info mt-1">
+                                    Date &amp; Time: <?= htmlspecialchars($res['reservation_date']) ?> at <?= htmlspecialchars($resTimeDisplay) ?>
+                                    · <strong><?= (int) $res['guest_count'] ?> Guest(s)</strong>
+                                </div>
+
+                                <?php if (!empty($res['special_requests'])): ?>
+                                    <div class="order-info mt-1">
+                                        Special Requests: <?= htmlspecialchars($res['special_requests']) ?>
+                                    </div>
+                                <?php endif; ?>
+                            </div>
+
+                            <span class="status-badge <?= $resStatusClass ?>">
+                                <?= htmlspecialchars($resStatusRaw) ?>
+                            </span>
+                        </div>
                     </div>
 
                 <?php endforeach; ?>

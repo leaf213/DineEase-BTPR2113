@@ -177,8 +177,10 @@ try {
 
     $pdo->commit();
 
+    $pickupNumber = sprintf('PK-%04d', $orderId);
     $_SESSION['cart'] = [];
-    $_SESSION['success_msg'] = "Order #{$orderId} placed successfully! Total: RM {$totalAmount}.";
+    $_SESSION['new_pickup_number'] = $pickupNumber;
+    $_SESSION['success_msg'] = "Order #{$orderId} ({$pickupNumber}) placed successfully! Total: RM {$totalAmount}.";
     header('Location: ../pickup_orders.php');
     exit;
 } catch (PDOException $e) {

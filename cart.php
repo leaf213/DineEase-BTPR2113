@@ -865,10 +865,15 @@ foreach ($_SESSION['cart'] as $itemId => $quantity) {
                         </div>
 
 
-                        <a href="checkout.php" class="checkout-btn">
+                        <button
+                            type="button"
+                            class="checkout-btn"
+                            data-bs-toggle="modal"
+                            data-bs-target="#pickupReminderModal"
+                        >
                             Proceed to Checkout
                             <i class="bi bi-arrow-right ms-2"></i>
-                        </a>
+                        </button>
 
 
                         <a href="menu.php" class="continue-btn">
@@ -983,6 +988,35 @@ foreach ($_SESSION['cart'] as $itemId => $quantity) {
 
 </footer>
 
+<div class="modal fade" id="pickupReminderModal" tabindex="-1" aria-labelledby="pickupReminderModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 rounded-4 shadow">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold" id="pickupReminderModalLabel" style="color: #4A6B3E;">
+                    <i class="bi bi-bag-check-fill me-2"></i>Self-Pickup Order Reminder
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-2">
+                    Please note that this order is for <strong>Self-Pickup only</strong> at the DineEase counter.
+                </p>
+                <div class="p-3 rounded-3 small mb-0" style="background: #FDF8F2; border: 1px solid #E8E2D9; color: #555;">
+                    <i class="bi bi-info-circle me-1" style="color: #F38C2C;"></i>
+                    If you wish to <strong>Dine-In</strong>, please use our
+                    <a href="<?= htmlspecialchars($reservationUrl) ?>" class="fw-semibold" style="color: #4A6B3E;">Table Reservation</a>
+                    page instead. After checkout, you will receive your <strong>Pickup Number</strong>.
+                </div>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-light rounded-pill px-3" data-bs-dismiss="modal">Cancel</button>
+                <a href="checkout.php" class="btn rounded-pill px-4 fw-semibold text-white" style="background: #F38C2C;">
+                    Confirm &amp; Continue
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
 
 <!-- BOOTSTRAP JS -->
 

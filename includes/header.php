@@ -364,23 +364,26 @@ $reservationUrl = getenv('RESERVATION_CREATE_URL') ?: "http://{$reservationHost}
 
                     <?php endif; ?>
 
-                    <!-- Cart -->
-                    <li class="nav-item">
-                        <a class="nav-link cart-link" href="<?= $cartLink ?>">
+                    <?php if ($isLoggedIn): ?>
+                        <!-- Cart -->
+                        <li class="nav-item">
+                            <a class="nav-link cart-link" href="<?= $cartLink ?>">
 
-                            <i class="bi bi-cart3"></i>
+                                <i class="bi bi-cart3"></i>
+                    
+                                <span>Cart</span>
 
-                            <span>Cart</span>
+                                <?php if ($cartCount > 0): ?>
+                                    <span class="cart-badge">
+                                        <?= (int) $cartCount ?>
+                                    </span>
+                                <?php endif; ?>
 
-                            <?php if ($cartCount > 0): ?>
-                                <span class="cart-badge">
-                                    <?= (int) $cartCount ?>
-                                </span>
-                            <?php endif; ?>
+                            </a>
+                        </li>
 
-                        </a>
-                    </li>
-
+                    <?php endif; ?>
+                
                 </ul>
 
                 <!-- RIGHT ACCOUNT LINKS -->

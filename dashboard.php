@@ -26,6 +26,7 @@ if ($userRole !== 'admin') {
 // DASHBOARD VARIABLES
 // ========================================
 
+$isLoggedIn = isset($_SESSION['user_id']);
 $fullName = $_SESSION['full_name'] ?? 'Admin';
 
 $errorMessage = $_SESSION['error_msg'] ?? '';
@@ -39,6 +40,7 @@ require_once __DIR__ . '/config/db.php';
 $hostOnly = parse_url('http://' . ($_SERVER['HTTP_HOST'] ?? '127.0.0.1'), PHP_URL_HOST) ?: '127.0.0.1';
 $reservationHost = in_array($hostOnly, ['localhost', '127.0.0.1'], true) ? $hostOnly : 'localhost';
 $reservationUrl = getenv('RESERVATION_CREATE_URL') ?: "http://{$reservationHost}:8000/reservations/create";
+$reservationAdminUrl = "http://{$reservationHost}:8000/reservations";
 
 $allowedStatuses = ['Pending', 'Preparing', 'Ready', 'Completed', 'Cancelled'];
 $totalOrders = '0';
@@ -411,6 +413,74 @@ try {
             vertical-align: middle;
         }
 
+        @media (max-width: 767.98px) {
+            .orders-table-wrap,
+            .table-responsive {
+                overflow-x: visible !important;
+                padding: 16px;
+                background: #FAF8F5;
+            }
+
+            .vertical-orders-table,
+            .vertical-orders-table thead,
+            .vertical-orders-table tbody,
+            .vertical-orders-table tr,
+            .vertical-orders-table td {
+                display: block;
+                width: 100%;
+            }
+
+            .vertical-orders-table thead {
+                display: none;
+            }
+
+            .vertical-orders-table tr {
+                margin-bottom: 14px;
+                padding: 14px 16px;
+                border: 1px solid #E5E7E0;
+                border-radius: 12px;
+                background: #FFFFFF;
+                box-shadow: 0 2px 8px rgba(44, 53, 39, 0.04);
+            }
+
+            .vertical-orders-table tr:last-child {
+                margin-bottom: 0;
+            }
+
+            .vertical-orders-table td {
+                min-width: 0 !important;
+                max-width: 100% !important;
+                padding: 7px 0 !important;
+                border: none !important;
+                border-bottom: 1px dashed #ECEEE9 !important;
+                background: transparent !important;
+                box-shadow: none !important;
+                text-align: left !important;
+                white-space: normal !important;
+                overflow-wrap: anywhere;
+            }
+
+            .vertical-orders-table td:last-child {
+                border-bottom: none !important;
+                padding-bottom: 0 !important;
+            }
+
+            .vertical-orders-table td::before {
+                content: attr(data-label);
+                display: block;
+                font-size: 11px;
+                font-weight: 700;
+                color: #4A6B3E;
+                text-transform: uppercase;
+                letter-spacing: 0.04em;
+                margin-bottom: 3px;
+            }
+
+            .vertical-orders-table .form-select {
+                min-width: 0;
+            }
+        }
+
     </style>
 
 </head>
@@ -472,36 +542,58 @@ try {
 
                 <ul class="navbar-nav mx-lg-auto align-items-lg-center gap-lg-3">
 
+                    <!-- HOME -->
                     <li class="nav-item">
-
-                        <a
-                            class="nav-link active fw-bold"
-                            href="dashboard.php">
-
-                            Dashboard
-
+                        <a class="nav-link" href="index.php">
+                            Home
                         </a>
-
                     </li>
 
+                    <!-- MENU -->
                     <li class="nav-item">
+                        <a class="nav-link" href="menu.php">
+                            Menu
+                        </a>
+                    </li>
 
+                    <!-- DASHBOARD -->
+                    <li class="nav-item">
+                        <a class="nav-link active fw-bold" href="dashboard.php">
+                            Dashboard
+                        </a>
+                    </li>
+
+                    <!-- ALL ORDERS -->
+                    <li class="nav-item">
+                        <a class="nav-link" href="pickup_orders.php">
+                            All Orders
+                        </a>
+                    </li>
+
+                    <!-- RESERVATIONS -->
+                    <li class="nav-item">
+                        <a
+                            class="nav-link"
+                            href="<?= htmlspecialchars($reservationAdminUrl) ?>"
+                        >
+                            Reservations
+                        </a>
+                    </li>
+
+                    <!-- ACCOUNT -->
+                    <li class="nav-item">
                         <span class="nav-link">
                             Hi, <?= htmlspecialchars($fullName) ?>
                         </span>
-
                     </li>
 
                     <li class="nav-item">
-
                         <a
-                            class="nav-link"
-                            href="actions/logout.php">
-
+                            class="btn btn-outline-green btn-sm"
+                            href="actions/logout.php"
+                        >
                             Logout
-
                         </a>
-
                     </li>
 
                 </ul>
@@ -766,8 +858,8 @@ try {
                         <p class="mb-0">No pickup orders found yet.</p>
                     </div>
                 <?php else: ?>
-                    <div class="table-responsive">
-                        <table class="table table-hover align-middle mb-0">
+                    <div class="table-responsive orders-table-wrap">
+                        <table class="table table-hover align-middle mb-0 vertical-orders-table">
                             <thead>
                                 <tr>
                                     <th>#ID</th>
@@ -787,25 +879,25 @@ try {
                                     $pickupTimeDisplay = date('g:i A', strtotime($order['pickup_time']));
                                     ?>
                                     <tr>
-                                        <td class="fw-bold" style="color:#4A6B3E;">#<?= $orderId ?></td>
-                                        <td>
+                                        <td data-label="#ID" class="fw-bold" style="color:#4A6B3E;">#<?= $orderId ?></td>
+                                        <td data-label="Customer">
                                             <div class="fw-semibold"><?= htmlspecialchars($order['full_name']) ?></div>
                                             <small class="text-muted"><?= htmlspecialchars($order['email']) ?></small>
                                         </td>
-                                        <td style="min-width:180px;">
+                                        <td data-label="Items" style="min-width:180px;">
                                             <small><?= htmlspecialchars($order['item_summary'] ?: '—') ?></small>
                                         </td>
-                                        <td class="text-nowrap">
+                                        <td data-label="Pickup Slot" class="text-nowrap">
                                             <div><?= htmlspecialchars($order['pickup_date']) ?></div>
                                             <small class="text-muted"><?= htmlspecialchars($pickupTimeDisplay) ?></small>
                                         </td>
-                                        <td class="fw-semibold text-nowrap">
+                                        <td data-label="Total" class="fw-semibold text-nowrap">
                                             RM <?= number_format((float) $order['total_amount'], 2) ?>
                                         </td>
-                                        <td style="max-width:170px;">
+                                        <td data-label="Notes" style="max-width:170px;">
                                             <small class="text-muted"><?= htmlspecialchars($order['special_notes'] ?: '—') ?></small>
                                         </td>
-                                        <td style="min-width:210px;">
+                                        <td data-label="Status Update" style="min-width:210px;">
                                             <form method="POST" action="actions/order_update.php" class="d-flex gap-2 align-items-center">
                                                 <input type="hidden" name="order_id" value="<?= $orderId ?>">
                                                 <select name="status" class="form-select form-select-sm" aria-label="Order #<?= $orderId ?> status">
@@ -879,18 +971,13 @@ try {
                         Quick Links
                     </h6>
 
-                    <a href="index.php">
-                        Home
-                    </a>
+                    <a href="index.php">Home</a>
+                    <a href="menu.php">Menu</a>
+                    <a href="<?= htmlspecialchars($reservationUrl) ?>">Reservation</a>
 
-                    <a href="menu.php">
-                        Menu
-                    </a>
-
-                    <a href="<?= htmlspecialchars($reservationUrl) ?>">
-                        Reservation
-                    </a>
-
+                    <?php if ($isLoggedIn): ?>
+                        <a href="pickup_orders.php">My Orders</a>
+                    <?php endif; ?>
                 </div>
 
 

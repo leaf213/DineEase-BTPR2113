@@ -11,6 +11,7 @@ if (isset($_SESSION['cart']) && is_array($_SESSION['cart'])) {
 
 $isLoggedIn = isset($_SESSION['user_id']);
 $fullName = $_SESSION['full_name'] ?? '';
+$isAdmin = $isLoggedIn && strtolower($_SESSION['role'] ?? '') === 'admin';
 
 $successMessage = $_SESSION['success_msg'] ?? '';
 $errorMessage = $_SESSION['error_msg'] ?? '';
@@ -18,7 +19,17 @@ unset($_SESSION['success_msg'], $_SESSION['error_msg']);
 
 $hostOnly = parse_url('http://' . ($_SERVER['HTTP_HOST'] ?? '127.0.0.1'), PHP_URL_HOST) ?: '127.0.0.1';
 $reservationHost = in_array($hostOnly, ['localhost', '127.0.0.1'], true) ? $hostOnly : 'localhost';
-$reservationUrl = getenv('RESERVATION_CREATE_URL') ?: "http://{$reservationHost}:8000/reservations/create";
+$reservationBaseUrl = getenv('RESERVATION_CREATE_URL') ?: "http://{$reservationHost}:8000/reservations/create";
+if ($isLoggedIn && !$isAdmin) {
+    $reservationUrl = $reservationBaseUrl . '?' . http_build_query([
+        'logged_in' => 1,
+        'name' => $fullName,
+        'cart' => (int) $cartCount,
+    ]);
+} else {
+    $reservationUrl = $reservationBaseUrl . '?logged_in=0';
+}
+$reservationAdminUrl = "http://{$reservationHost}:8000/reservations";
 
 $popularItems = [];
 try {
@@ -193,68 +204,111 @@ try {
 
                 <ul class="navbar-nav mx-lg-auto align-items-lg-center gap-lg-3">
 
-                    <!-- HOME -->
-                    <li class="nav-item">
-                        <a class="nav-link active fw-bold" href="index.php">
-                            Home
-                        </a>
-                    </li>
+                    <?php if ($isAdmin): ?>
 
-                    <!-- MENU -->
-                    <li class="nav-item">
-                        <a class="nav-link" href="menu.php">
-                            Menu
-                        </a>
-                    </li>
-
-                    <!-- RESERVATION -->
-                    <li class="nav-item">
-                        <a
-                            class="nav-link"
-                            href="<?= htmlspecialchars($reservationUrl) ?>"
-                        >
-                            Reservation
-                        </a>
-                    </li>
-
-                    <!-- MY ORDERS -->
-                    <?php if ($isLoggedIn): ?>
-
+                        <!-- HOME -->
                         <li class="nav-item">
-                            <a class="nav-link" href="pickup_orders.php">
-                                My Orders
+                            <a class="nav-link <?= basename($_SERVER['PHP_SELF']) === 'index.php' ? 'active fw-bold' : '' ?>" href="index.php">
+                                Home
                             </a>
                         </li>
 
-                    <?php endif; ?>
-
-                    <!-- CART -->
-                    <li class="nav-item">
-                        <a class="nav-link" href="<?= $isLoggedIn ? 'cart.php' : 'login.php' ?>">
-                            <i class="bi bi-cart3"></i>
-                            Cart (<?= (int) $cartCount ?>)
-                        </a>
-                    </li>
-
-                    <!-- ACCOUNT -->
-                    <?php if ($isLoggedIn): ?>
-
+                        <!-- MENU -->
                         <li class="nav-item">
-                            <span class="nav-link">
-                                Hi, <?= htmlspecialchars($fullName) ?>
-                            </span>
+                            <a class="nav-link <?= basename($_SERVER['PHP_SELF']) === 'menu.php' ? 'active fw-bold' : '' ?>" href="menu.php">
+                                Menu
+                            </a>
                         </li>
 
+                        <!-- DASHBOARD -->
+                        <li class="nav-item">
+                            <a class="nav-link <?= basename($_SERVER['PHP_SELF']) === 'dashboard.php' ? 'active fw-bold' : '' ?>" href="dashboard.php">
+                                Dashboard
+                            </a>
+                        </li>
+
+                        <!-- ALL ORDERS -->
+                        <li class="nav-item">
+                            <a class="nav-link <?= basename($_SERVER['PHP_SELF']) === 'pickup_orders.php' ? 'active fw-bold' : '' ?>" href="pickup_orders.php">
+                                All Orders
+                            </a>
+                        </li>
+
+                        <!-- RESERVATIONS (直达 Laravel 管理后台) -->
                         <li class="nav-item">
                             <a
-                                class="btn btn-outline-green btn-sm"
-                                href="actions/logout.php"
+                                class="nav-link"
+                                href="<?= htmlspecialchars($reservationAdminUrl) ?>"
                             >
-                                Logout
+                                Reservations
                             </a>
                         </li>
 
                     <?php else: ?>
+
+                            <!-- HOME -->
+                            <li class="nav-item">
+                                <a class="nav-link active fw-bold" href="index.php">
+                                    Home
+                                </a>
+                            </li>
+
+                            <!-- MENU -->
+                            <li class="nav-item">
+                                <a class="nav-link" href="menu.php">
+                                    Menu
+                                </a>
+                            </li>
+
+                            <!-- RESERVATION -->
+                            <li class="nav-item">
+                                <a
+                                    class="nav-link"
+                                    href="<?= htmlspecialchars($reservationUrl) ?>"
+                                >
+                                    Reservation
+                                </a>
+                            </li>
+
+                            <!-- MY ORDERS & CART -->
+                            <?php if ($isLoggedIn): ?>
+
+                                <li class="nav-item">
+                                    <a class="nav-link" href="pickup_orders.php">
+                                        My Orders
+                                    </a>
+                                </li>
+
+                                <li class="nav-item">
+                                    <a class="nav-link" href="cart.php">
+                                        <i class="bi bi-cart3"></i>
+                                        Cart (<?= (int) $cartCount ?>)
+                                    </a>
+                                </li>
+
+                            <?php endif; ?>
+
+                        <?php endif; ?>
+
+                        <!-- ACCOUNT -->
+                        <?php if ($isLoggedIn): ?>
+
+                            <li class="nav-item">
+                                <span class="nav-link">
+                                    Hi, <?= htmlspecialchars($fullName) ?>
+                                </span>
+                            </li>
+
+                            <li class="nav-item">
+                                <a
+                                    class="btn btn-outline-green btn-sm"
+                                    href="actions/logout.php"
+                                >
+                                    Logout
+                                </a>
+                            </li>
+
+                        <?php else: ?>
 
                         <li class="nav-item">
                             <a class="nav-link" href="login.php">
@@ -325,19 +379,16 @@ try {
                         with DineEase.
                     </p>
 
-                    <div class="hero-buttons">
-
+                    <div class="hero-buttons d-flex flex-column flex-sm-row gap-2">
+                        
                         <a href="menu.php" class="btn btn-orange">
                             Explore Our Menu →
                         </a>
 
-                        <a
-                            href="<?= htmlspecialchars($reservationUrl) ?>"
-                            class="btn btn-green ms-2"
-                        >
+                        <a href="<?= htmlspecialchars($reservationUrl) ?>" class="btn btn-green">
                             Reserve a Table →
                         </a>
-
+                        
                     </div>
 
                     <div class="hero-features">
@@ -635,6 +686,9 @@ try {
 
                     <?php if ($isLoggedIn): ?>
 
+                        <?php if (!$isAdmin): ?>
+                            <a href="cart.php">Shopping Cart</a>
+                        <?php endif; ?>
                         <a href="actions/logout.php">Logout</a>
 
                     <?php else: ?>
@@ -643,10 +697,6 @@ try {
                         <a href="register.php">Register</a>
 
                     <?php endif; ?>
-
-                    <a href="<?= $isLoggedIn ? 'cart.php' : 'login.php' ?>">
-                        Shopping Cart
-                    </a>
 
                 </div>
 

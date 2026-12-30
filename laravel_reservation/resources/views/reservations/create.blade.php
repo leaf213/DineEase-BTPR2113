@@ -1,28 +1,27 @@
 @extends('layouts.app')
 
-@section('title', 'Edit Reservation #' . $reservation->reservation_id)
+@section('title', 'Reserve a Table')
 
 @section('content')
     <div class="row justify-content-center">
         <div class="col-12 col-lg-9">
             <div class="mb-3">
-                <a href="{{ route('reservations.index') }}" class="text-decoration-none fw-semibold" style="color: var(--de-olive);">
-                    <i class="bi bi-arrow-left me-1"></i>Back to Reservations List
+                <a
+                    href="{{ config('dineease.home_url') }}"
+                    class="d-inline-flex align-items-center gap-2 text-decoration-none fw-semibold mb-3"
+                    style="color: #4A6B3E; font-size: 0.95rem;"
+                >
+                    <i class="bi bi-arrow-left"></i>
+                    <span>{{ session('php_is_admin') ? 'Back to Reservations List' : 'Back to DineEase Home' }}</span>
                 </a>
             </div>
 
             <div class="de-card overflow-hidden">
-                <div class="p-4 text-white d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2"
-                     style="background: linear-gradient(135deg, #4A6B3E 0%, #39552F 100%);">
-                    <div>
-                        <div class="small text-uppercase fw-semibold" style="letter-spacing: 0.08em; opacity: 0.85;">
-                            Modify Booking Details
-                        </div>
-                        <h1 class="h3 fw-bold mb-0">Edit Reservation #{{ $reservation->reservation_id }}</h1>
+                <div class="p-4 text-white" style="background: linear-gradient(135deg, #4A6B3E 0%, #39552F 100%);">
+                    <div class="small text-uppercase fw-semibold" style="letter-spacing: 0.08em; opacity: 0.85;">
+                        DineEase Table Booking
                     </div>
-                    <span class="badge badge-status {{ $reservation->statusBadgeClass() }} align-self-start align-self-sm-center">
-                        Current: {{ $reservation->status }}
-                    </span>
+                    <h1 class="h3 fw-bold mb-1">Reserve a Table</h1>
                 </div>
 
                 <div class="p-4 p-md-5">
@@ -39,9 +38,8 @@
                         </div>
                     @endif
 
-                    <form action="{{ route('reservations.update', $reservation->reservation_id) }}" method="POST" novalidate>
+                    <form action="{{ route('reservations.store') }}" method="POST">
                         @csrf
-                        @method('PUT')
 
                         <div class="row g-3">
                             <div class="col-12 col-md-6">
@@ -51,8 +49,9 @@
                                 <input type="text"
                                        id="customer_name"
                                        name="customer_name"
-                                       value="{{ old('customer_name', $reservation->customer_name) }}"
-                                       class="form-control @error('customer_name') is-invalid @enderror">
+                                       value="{{ old('customer_name') }}"
+                                       class="form-control @error('customer_name') is-invalid @enderror"
+                                       placeholder="e.g. John Tan">
                                 @error('customer_name')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
@@ -65,8 +64,12 @@
                                 <input type="email"
                                        id="customer_email"
                                        name="customer_email"
-                                       value="{{ old('customer_email', $reservation->customer_email) }}"
-                                       class="form-control @error('customer_email') is-invalid @enderror">
+                                       value="{{ old('customer_email') }}"
+                                       class="form-control @error('customer_email') is-invalid @enderror"
+                                       placeholder="e.g. john@gmail.com"
+                                       required
+                                       pattern="[^@\s]+@[^@\s]+\.[^@\s]+"
+                                       title="Please enter a valid email address (e.g. john@gmail.com)">
                                 @error('customer_email')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
@@ -79,8 +82,9 @@
                                 <input type="tel"
                                        id="customer_phone"
                                        name="customer_phone"
-                                       value="{{ old('customer_phone', $reservation->customer_phone) }}"
-                                       class="form-control @error('customer_phone') is-invalid @enderror">
+                                       value="{{ old('customer_phone') }}"
+                                       class="form-control @error('customer_phone') is-invalid @enderror"
+                                       placeholder="e.g. 012-3456789">
                                 @error('customer_phone')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
@@ -93,7 +97,7 @@
                                 <input type="number"
                                        id="guest_count"
                                        name="guest_count"
-                                       value="{{ old('guest_count', $reservation->guest_count) }}"
+                                       value="{{ old('guest_count', 2) }}"
                                        min="{{ $minGuests }}"
                                        max="{{ $maxGuests }}"
                                        class="form-control @error('guest_count') is-invalid @enderror">
@@ -102,48 +106,30 @@
                                 @enderror
                             </div>
 
-                            <div class="col-12 col-md-4">
+                            <div class="col-12 col-md-6">
                                 <label for="reservation_date" class="form-label">
                                     Reservation Date <span class="text-danger">*</span>
                                 </label>
                                 <input type="date"
                                        id="reservation_date"
                                        name="reservation_date"
-                                       value="{{ old('reservation_date', $reservation->reservation_date->toDateString()) }}"
+                                       value="{{ old('reservation_date', now()->toDateString()) }}"
                                        class="form-control @error('reservation_date') is-invalid @enderror">
                                 @error('reservation_date')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>
 
-                            <div class="col-12 col-md-4">
+                            <div class="col-12 col-md-6">
                                 <label for="reservation_time" class="form-label">
                                     Reservation Time <span class="text-danger">*</span>
                                 </label>
                                 <input type="time"
                                        id="reservation_time"
                                        name="reservation_time"
-                                       value="{{ old('reservation_time', $reservation->timeInputValue()) }}"
+                                       value="{{ old('reservation_time', '19:00') }}"
                                        class="form-control @error('reservation_time') is-invalid @enderror">
                                 @error('reservation_time')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-
-                            <div class="col-12 col-md-4">
-                                <label for="status" class="form-label">
-                                    Reservation Status <span class="text-danger">*</span>
-                                </label>
-                                <select id="status"
-                                        name="status"
-                                        class="form-select @error('status') is-invalid @enderror">
-                                    @foreach ($statuses as $status)
-                                        <option value="{{ $status }}" @selected(old('status', $reservation->status) === $status)>
-                                            {{ $status }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                                @error('status')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>
@@ -155,7 +141,8 @@
                                 <textarea id="special_requests"
                                           name="special_requests"
                                           rows="3"
-                                          class="form-control @error('special_requests') is-invalid @enderror">{{ old('special_requests', $reservation->special_requests) }}</textarea>
+                                          class="form-control @error('special_requests') is-invalid @enderror"
+                                          placeholder="Window seat, baby chair, birthday celebration, dietary notes...">{{ old('special_requests') }}</textarea>
                                 @error('special_requests')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
@@ -163,11 +150,11 @@
                         </div>
 
                         <div class="d-flex flex-column flex-sm-row justify-content-end gap-2 mt-4 pt-3 border-top">
-                            <a href="{{ route('reservations.index') }}" class="btn btn-de-outline">
+                            <a href="{{ session('php_is_admin') ? route('reservations.index') : config('dineease.home_url') }}" class="btn btn-de-outline">
                                 Cancel
                             </a>
                             <button type="submit" class="btn btn-de-orange px-4">
-                                <i class="bi bi-save me-1"></i>Save Changes
+                                <i class="bi bi-check2-circle me-1"></i>Confirm Reservation
                             </button>
                         </div>
                     </form>
