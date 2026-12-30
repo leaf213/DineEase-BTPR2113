@@ -7,12 +7,12 @@
         <div class="col-12 col-lg-9">
             <div class="mb-3">
                 <a
-                    href="{{ config('dineease.home_url') }}"
+                    href="{{ $isAdminSession ? route('reservations.index') : config('dineease.home_url') }}"
                     class="d-inline-flex align-items-center gap-2 text-decoration-none fw-semibold mb-3"
                     style="color: #4A6B3E; font-size: 0.95rem;"
                 >
                     <i class="bi bi-arrow-left"></i>
-                    <span>{{ session('php_is_admin') ? 'Back to Reservations List' : 'Back to DineEase Home' }}</span>
+                    <span>{{ $isAdminSession ? 'Back to Reservations List' : 'Back to DineEase Home' }}</span>
                 </a>
             </div>
 
@@ -38,7 +38,7 @@
                         </div>
                     @endif
 
-                    <form action="{{ route('reservations.store') }}" method="POST">
+                    <form action="{{ route('reservations.store') }}" method="POST" novalidate>
                         @csrf
 
                         <div class="row g-3">
@@ -150,7 +150,7 @@
                         </div>
 
                         <div class="d-flex flex-column flex-sm-row justify-content-end gap-2 mt-4 pt-3 border-top">
-                            <a href="{{ session('php_is_admin') ? route('reservations.index') : config('dineease.home_url') }}" class="btn btn-de-outline">
+                            <a href="{{ $isAdminSession ? route('reservations.index') : config('dineease.home_url') }}" class="btn btn-de-outline">
                                 Cancel
                             </a>
                             <button type="submit" class="btn btn-de-orange px-4">

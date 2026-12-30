@@ -6,10 +6,10 @@ use Tests\TestCase;
 
 class ExampleTest extends TestCase
 {
-    public function test_root_redirects_to_reservations_index(): void
+    public function test_root_redirects_guest_to_reservations_create(): void
     {
         $response = $this->get('/');
 
-        $response->assertRedirect(route('reservations.index'));
+        $response->assertRedirect(route('reservations.create'));
     }
 }

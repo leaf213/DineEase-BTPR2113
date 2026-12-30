@@ -38,7 +38,14 @@ class PhpSessionReader
         }
         $savePath = trim($savePath);
         if ($savePath === '') {
-            $savePath = (string) (ini_get('session.save_path') ?: 'C:/laragon/tmp');
+            $savePath = trim((string) (ini_get('session.save_path') ?: ''));
+            if (str_contains($savePath, ';')) {
+                $parts = explode(';', $savePath);
+                $savePath = trim((string) end($parts));
+            }
+            if ($savePath === '') {
+                $savePath = is_dir('C:/laragon/tmp') ? 'C:/laragon/tmp' : sys_get_temp_dir();
+            }
         }
 
         $baseDir = realpath($savePath);

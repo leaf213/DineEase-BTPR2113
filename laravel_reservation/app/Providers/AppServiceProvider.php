@@ -21,7 +21,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        View::composer('layouts.app', function ($view): void {
+        View::composer(['layouts.app', 'reservations.*'], function ($view): void {
             $phpSession = PhpSessionReader::read(request());
 
             $view->with([

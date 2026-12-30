@@ -39,7 +39,7 @@
                         </div>
                     @endif
 
-                    <form action="{{ route('reservations.update', $reservation->reservation_id) }}" method="POST">
+                    <form action="{{ route('reservations.update', $reservation->reservation_id) }}" method="POST" novalidate>
                         @csrf
                         @method('PUT')
 

@@ -150,6 +150,7 @@ try {
             align-items: center;
             gap: 10px;
             text-decoration: none;
+            flex-shrink: 0;
         }
 
         .de-brand-icon {
@@ -185,6 +186,24 @@ try {
             color: #64715E;
             font-weight: 500;
             line-height: 1.4;
+            white-space: nowrap;
+        }
+
+        @media (min-width: 992px) {
+            .navbar .navbar-nav {
+                gap: 0.5rem !important;
+            }
+
+            .navbar .nav-link {
+                margin: 0 6px !important;
+                padding: 0.5rem 0.25rem !important;
+                white-space: nowrap;
+            }
+
+            .navbar .btn-outline-green {
+                white-space: nowrap;
+                flex-shrink: 0;
+            }
         }
 
         .de-brand:hover .de-brand-title {
@@ -540,7 +559,7 @@ try {
 
             <div class="collapse navbar-collapse" id="mainNavbar">
 
-                <ul class="navbar-nav mx-lg-auto align-items-lg-center gap-lg-3">
+                <ul class="navbar-nav mx-lg-auto align-items-lg-center gap-lg-2">
 
                     <!-- HOME -->
                     <li class="nav-item">
