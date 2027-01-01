@@ -11,10 +11,8 @@ CREATE TABLE users (
     email VARCHAR(100) NOT NULL UNIQUE,
     password_hash VARCHAR(255) NOT NULL,
     phone VARCHAR(20),
-
     role ENUM('admin', 'customer', 'merchant')
         NOT NULL DEFAULT 'customer',
-
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -26,9 +24,7 @@ CREATE TABLE menu_items (
     description TEXT,
     price DECIMAL(10,2) NOT NULL,
     image_path VARCHAR(255),
-
     is_available BOOLEAN NOT NULL DEFAULT TRUE,
-
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT chk_menu_price
@@ -39,14 +35,10 @@ CREATE TABLE menu_items (
 CREATE TABLE orders (
     order_id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
-
     pickup_code VARCHAR(20) UNIQUE,
-
     pickup_date DATE NOT NULL,
     pickup_time TIME NOT NULL,
-
     total_amount DECIMAL(10,2) NOT NULL DEFAULT 0.00,
-
     status ENUM(
         'Pending',
         'Preparing',
@@ -54,11 +46,8 @@ CREATE TABLE orders (
         'Completed',
         'Cancelled'
     ) NOT NULL DEFAULT 'Pending',
-
     special_notes TEXT,
-
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         ON UPDATE CURRENT_TIMESTAMP,
 
@@ -75,10 +64,8 @@ CREATE TABLE orders (
 
 CREATE TABLE order_items (
     order_item_id INT AUTO_INCREMENT PRIMARY KEY,
-
     order_id INT NOT NULL,
     item_id INT NOT NULL,
-
     quantity INT NOT NULL,
     unit_price DECIMAL(10,2) NOT NULL,
     subtotal DECIMAL(10,2) NOT NULL,
@@ -108,28 +95,20 @@ CREATE TABLE order_items (
 
 CREATE TABLE reservations (
     reservation_id INT AUTO_INCREMENT PRIMARY KEY,
-
     user_id INT NULL,
-
     customer_name VARCHAR(100) NOT NULL,
     customer_email VARCHAR(100) NOT NULL,
     customer_phone VARCHAR(20) NOT NULL,
-
     reservation_date DATE NOT NULL,
     reservation_time TIME NOT NULL,
-
     guest_count INT NOT NULL,
-
     special_requests TEXT,
-
     status ENUM(
         'Pending',
         'Confirmed',
         'Cancelled'
     ) NOT NULL DEFAULT 'Pending',
-
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         ON UPDATE CURRENT_TIMESTAMP,
 
